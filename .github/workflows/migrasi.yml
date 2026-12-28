@@ -1,0 +1,39 @@
+name: Migrasi database
+
+# Jalankan dari tab Actions. Alamat database diambil dari secret MIGRATION_DATABASE_URL.
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: migrasi
+
+jobs:
+    migrasi:
+        name: Migrasi
+        runs-on: ubuntu-latest
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+
+            - name: Build
+              run: cargo build --locked
+
+            - name: Jalankan migrasi
+              env:
+                  DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+              run: |
+                  if [ -z "$DATABASE_URL" ]; then
+                      echo "::error::Secret MIGRATION_DATABASE_URL belum diisi."
+                      exit 1
+                  fi
+                  cargo run --locked -- migrate --force
