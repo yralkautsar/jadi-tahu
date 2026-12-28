@@ -1,0 +1,8 @@
+{
+    "The given data was invalid.": "Data yang dikirim belum benar.",
+    "The provided password is incorrect.": "Kata sandi belum cocok.",
+    "These credentials do not match our records.": "Email atau kata sandi belum cocok.",
+    "Too many attempts. Please try again in :seconds seconds.": "Terlalu banyak percobaan. Coba lagi dalam :seconds detik.",
+    "Too many login attempts. Please try again in :seconds seconds.": "Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik.",
+    "Your login has expired. Please log in again.": "Sesi sudah habis. Silakan masuk lagi."
+}

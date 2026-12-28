@@ -1,0 +1,322 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { BIG_BUTTON, Cross, GO, GoButton, PLAIN, ROUND_BUTTON, SpeakButton } from '@/components/controls';
+import { Scene } from '@/components/Scene';
+import { type Mood, SiTahu } from '@/components/SiTahu';
+import { StickerArt } from '@/components/StickerArt';
+import { type Answer, isCorrect, useAnswerQueue } from '@/lib/answers';
+import { sound } from '@/lib/sound';
+import { speak, stopSpeaking } from '@/lib/speech';
+import { stickerFor } from '@/lib/stickers';
+import { ChoiceAnswer } from '@/quiz/ChoiceAnswer';
+import { Stage } from '@/quiz/Stage';
+import { TrayAnswer } from '@/quiz/TrayAnswer';
+import type { Child, Progress, TopicSlug } from '@/types';
+
+interface Props {
+    child: Child;
+    id: number;
+    topic: TopicSlug;
+    title: string;
+    level: number;
+    lastLevel: number;
+    isReplay: boolean;
+    total: number;
+    progress: Progress;
+}
+
+const PRAISE = ['Benar!', 'Pas sekali!', 'Tepat!'];
+
+/** The next round opens on this same page, so each round starts with fresh state. */
+export default function Quiz(props: Props) {
+    return <Round key={props.id} {...props} />;
+}
+
+function Round(props: Props) {
+    const { child, id, topic, title, level, total, progress } = props;
+    const [saved, setSaved] = useState(progress);
+    const [before, setBefore] = useState(progress.answered);
+    const [current, setCurrent] = useState(progress.question);
+    const [solved, setSolved] = useState(false);
+    const [mistakes, setMistakes] = useState<Answer[]>([]);
+    const startedAt = useRef(0);
+    const heading = useRef<HTMLHeadingElement>(null);
+    const next = useRef<HTMLButtonElement>(null);
+
+    const onSaved = useCallback((latest: Progress) => setSaved(latest), []);
+    const { send, flush, failed } = useAnswerQueue(id, onSaved);
+
+    const question = current?.content;
+    const isSaved = saved.question?.id !== current?.id;
+    const filled = before + (solved ? 1 : 0);
+
+    useEffect(() => {
+        startedAt.current = Date.now();
+
+        if (question) {
+            speak(question.prompt);
+            heading.current?.focus({ preventScroll: true });
+        }
+
+        return stopSpeaking;
+    }, [question]);
+
+    useEffect(() => {
+        if (solved && isSaved) {
+            next.current?.focus();
+        }
+    }, [solved, isSaved]);
+
+    function answer(given: Answer) {
+        if (!current || solved) {
+            return;
+        }
+
+        const right = isCorrect(current.content, given);
+        send({ question_id: current.id, elapsed_ms: Date.now() - startedAt.current, answer: given });
+
+        if (right) {
+            setSolved(true);
+            sound.right();
+        } else {
+            setMistakes([...mistakes, given]);
+            sound.wrong();
+            speak(`Belum pas. ${current.content.hint}`);
+        }
+    }
+
+    function advance() {
+        setCurrent(saved.question);
+        setBefore(saved.answered);
+        setSolved(false);
+        setMistakes([]);
+        window.scrollTo({ top: 0 });
+    }
+
+    return (
+        <div className="isolate flex min-h-dvh flex-col">
+            <Scene topic={topic} calm={current !== null} />
+            <Head title={`${title}, babak ${level}`} />
+
+            <header className="px-4 pt-4 sm:px-6">
+                <div className="mx-auto flex max-w-5xl items-end gap-4">
+                    <Link
+                        href={`/main/${child.id}?topik=${topic}`}
+                        aria-label="Berhenti, kembali ke pilihan babak"
+                        className={`${ROUND_BUTTON} mb-4`}
+                    >
+                        <Cross />
+                    </Link>
+                    <Track filled={filled} total={total} mood={solved || !current ? 'senang' : 'bertanya'} />
+                </div>
+            </header>
+
+            <main className="mx-auto flex w-full max-w-5xl grow flex-col px-4 pt-5 pb-8 sm:px-6">
+                {question && current ? (
+                    <div key={current.id} className="flex grow flex-col gap-6">
+                        <div className="flex items-center gap-4">
+                            <SpeakButton text={question.prompt} />
+                            <h1
+                                ref={heading}
+                                tabIndex={-1}
+                                className="text-2xl leading-snug font-bold text-pretty outline-none sm:text-3xl sm:leading-snug"
+                            >
+                                {keepNumbers(question.prompt)}
+                            </h1>
+                        </div>
+
+                        <Stage scene={question.scene} />
+
+                        {question.interaction.kind === 'choice' ? (
+                            <ChoiceAnswer
+                                interaction={question.interaction}
+                                tried={mistakes.flatMap((given) => ('choice' in given ? [given.choice] : []))}
+                                solved={solved}
+                                onAnswer={(choice) => answer({ choice })}
+                            />
+                        ) : (
+                            <TrayAnswer
+                                interaction={question.interaction}
+                                mistakes={mistakes.length}
+                                solved={solved}
+                                onAnswer={(placed) => answer({ placed })}
+                            />
+                        )}
+
+                        <div aria-live="polite" className="min-h-28">
+                            {solved ? (
+                                <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+                                    <p className="font-display text-4xl font-extrabold">
+                                        {PRAISE[current.id % PRAISE.length]}
+                                    </p>
+                                    {failed ? (
+                                        <div className="flex flex-wrap items-center justify-center gap-4">
+                                            <p className="max-w-72 text-lg">
+                                                Internet terputus. Jawabanmu belum tersimpan.
+                                            </p>
+                                            <GoButton onClick={() => void flush()}>Kirim lagi</GoButton>
+                                        </div>
+                                    ) : (
+                                        <GoButton ref={next} disabled={!isSaved} onClick={advance}>
+                                            {isSaved ? 'Lanjut' : 'Menyimpan…'}
+                                        </GoButton>
+                                    )}
+                                </div>
+                            ) : (
+                                mistakes.length > 0 && (
+                                    <div
+                                        key={mistakes.length}
+                                        className="mx-auto flex max-w-3xl animate-muncul items-center gap-4 rounded-kartu bg-tinta p-4 text-white"
+                                    >
+                                        <SiTahu mood="berpikir" className="w-16 shrink-0 sm:w-20" />
+                                        <p className="grow text-xl leading-snug sm:text-2xl">
+                                            <strong className="block font-display">Belum pas.</strong>
+                                            {keepNumbers(question.hint)}
+                                        </p>
+                                        <SpeakButton text={question.hint} className="rounded-full ring-3 ring-white" />
+                                    </div>
+                                )
+                            )}
+                        </div>
+                    </div>
+                ) : (
+                    <Finished {...props} />
+                )}
+            </main>
+        </div>
+    );
+}
+
+/** A number stays on the line of the word it counts, so "4 donat" is read as one thing. */
+function keepNumbers(text: string): string {
+    return text.replace(/ (\d+[.,?])/g, '\u00a0$1').replace(/(\d+) /g, '$1\u00a0');
+}
+
+/** Si Tahu stands on the square of the current question and walks on when it is solved. */
+function Track({ filled, total, mood }: { filled: number; total: number; mood: Mood }) {
+    const position = Math.min(filled, total - 1);
+
+    return (
+        <div className="min-w-0 grow" role="img" aria-label={`${filled} dari ${total} soal selesai`}>
+            <div className="mx-auto max-w-2xl">
+                <div
+                    className="flex w-1/6 justify-center transition-[translate] duration-500 ease-in-out"
+                    style={{ translate: `${position * 100}% 0` }}
+                >
+                    <SiTahu mood={mood} className="-mb-1 w-11 sm:w-14" />
+                </div>
+                <div className="grid grid-cols-6">
+                    {Array.from({ length: total }, (_, index) => (
+                        <span
+                            key={index}
+                            className="flex h-9 items-center justify-center border-3 border-l-0 border-tinta bg-white first:rounded-l-xl first:border-l-3 last:rounded-r-xl sm:h-10"
+                        >
+                            {index < filled && (
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    className="h-7 animate-muncul"
+                                    fill="none"
+                                    stroke="var(--color-jalan)"
+                                    strokeWidth="4"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="m5 13 5 5 9-12" />
+                                </svg>
+                            )}
+                        </span>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/** The first time a round is finished, its sticker waits for the child to open it. */
+function Finished({ child, topic, title, level, lastLevel, isReplay }: Props) {
+    const [open, setOpen] = useState(isReplay);
+    const [starting, setStarting] = useState(false);
+    const heading = useRef<HTMLHeadingElement>(null);
+    const { animal, name, fact } = stickerFor(topic, level);
+
+    useEffect(() => {
+        heading.current?.focus({ preventScroll: true });
+        speak(open ? `${name}. ${fact}` : 'Kamu dapat stiker! Hewan apa ini?');
+    }, [open, name, fact]);
+
+    if (!open) {
+        return (
+            <div className="flex grow flex-col items-center justify-center gap-6 text-center">
+                <h1 ref={heading} tabIndex={-1} className="huruf-besar text-4xl outline-none sm:text-7xl">
+                    Kamu dapat stiker!
+                </h1>
+                <p className="text-2xl">Hewan apa ini?</p>
+                <StickerArt animal={animal} look="secret" className="size-56 animate-muncul sm:size-72" />
+                <GoButton
+                    onClick={() => {
+                        sound.reveal();
+                        setOpen(true);
+                    }}
+                >
+                    Buka stiker
+                </GoButton>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex grow flex-col items-center justify-center gap-6">
+            <div className="grid w-full items-center gap-6 rounded-kartu bg-white p-5 sm:grid-cols-[2fr_3fr] sm:gap-8 sm:p-8">
+                <StickerArt
+                    animal={animal}
+                    className="mx-auto aspect-square w-full max-w-48 animate-muncul [--tepi-stiker:5px] sm:max-w-none"
+                />
+                <div>
+                    <div className="flex items-center gap-4">
+                        <SpeakButton text={`${name}. ${fact}`} />
+                        <h1
+                            ref={heading}
+                            tabIndex={-1}
+                            className="font-display text-4xl leading-none font-extrabold outline-none sm:text-6xl"
+                        >
+                            {name}
+                        </h1>
+                    </div>
+                    <p className="mt-4 text-xl leading-snug sm:text-2xl">{fact}</p>
+                    <div className="mt-6 flex items-center gap-3">
+                        <SiTahu mood="senang" className="w-16 shrink-0 sm:w-20" />
+                        <p className="font-display text-2xl leading-tight font-bold">
+                            Sekarang {child.name} jadi tahu!
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div className="flex flex-wrap justify-center gap-4">
+                {level < lastLevel && (
+                    <GoButton
+                        disabled={starting}
+                        onClick={() =>
+                            router.post(
+                                `/main/${child.id}/${topic}/${level + 1}`,
+                                {},
+                                { onStart: () => setStarting(true), onFinish: () => setStarting(false) },
+                            )
+                        }
+                    >
+                        {title} babak {level + 1}
+                    </GoButton>
+                )}
+                <Link
+                    href={`/main/${child.id}?topik=${topic}`}
+                    className={`${BIG_BUTTON} ${level < lastLevel ? PLAIN : GO}`}
+                >
+                    Pilih babak lain
+                </Link>
+                <Link href={`/main/${child.id}/stiker`} className={`${BIG_BUTTON} ${PLAIN}`}>
+                    Album stiker
+                </Link>
+            </div>
+        </div>
+    );
+}
