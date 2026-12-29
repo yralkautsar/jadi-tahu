@@ -1,18 +1,78 @@
 # Arsitektur
 
-- Laravel Rust 0.7 (Axum, Tokio), masih beta. Baca `docs/upgrade.md` di crate sebelum naik versi.
-- Inertia, React, TypeScript, Tailwind 4
-- Supabase dipakai sebagai Postgres saja. Login ditangani Laravel.
-- Deploy ke Vercel lewat `Dockerfile`
+- Server: Laravel Rust 0.7 (Axum, Tokio), masih beta. Baca `docs/upgrade.md` di crate sebelum naik versi.
+- Halaman: Inertia, React, TypeScript, Tailwind 4
+- Database: Postgres di Supabase. Login ditangani Laravel, jadi Auth dan Data API Supabase tidak dipakai.
+- Hosting: Vercel, dari `Dockerfile`, region Singapore
 
-## Data
+Tabel dan kolom ada di [schema.md](schema.md), tampilan di [design.md](design.md), alur layar di [feature-map.md](feature-map.md).
 
-- `users`: email, kata sandi, PIN (keduanya hash)
-- `children`: nama panggilan, milik satu `user`
-- `quiz_sessions`: satu babak yang dimainkan. Menyimpan topik, `level` (nomor babak, 1 sampai 3), waktu selesai.
-- `quiz_questions`: satu soal yang pernah tampil. `content` menyimpan soal lengkap, supaya riwayat tetap benar walau bank soal berubah. `level` di sini tingkat soalnya, bisa lebih rendah dari babaknya.
+## Gambaran besar
 
-Skor dihitung dari `quiz_questions`, tidak disimpan terpisah. Stiker juga: babak yang pernah selesai berarti stikernya terbuka.
+```mermaid
+flowchart LR
+  tablet[Browser anak] -->|HTTPS| vercel[Container di Vercel]
+  vercel -->|transaction pooler| db[(Postgres Supabase)]
+  push[Push ke main] --> ci[GitHub Actions: CI]
+  push --> vercel
+  tombol[Run workflow] --> migrasi[GitHub Actions: Migrasi] -->|session pooler| db
+```
+
+Satu container melayani halaman, API, gambar, dan suara. Vercel tidak menunggu CI, jadi jalankan test sebelum push. Migrasi tidak ikut jalan saat deploy.
+
+## Folder
+
+| Folder | Isi |
+|---|---|
+| `src/quiz` | bank soal, penilaian, tingkat kesulitan. Tidak menyentuh database. |
+| `src/http/handlers` | satu berkas per halaman atau sumber data |
+| `src/http/middleware` | kunci area orang tua, data bersama Inertia |
+| `src/models` | tabel sebagai struct |
+| `src/console` | perintah `akun:sandi` |
+| `resources/js/pages` | halaman |
+| `resources/js/quiz` | gambar soal dan cara menjawab |
+| `resources/js/components` | gambar SVG dan tombol |
+| `resources/js/lib` | tempat topik, stiker, suara, antrean jawaban |
+| `public/suara/maya` | rekaman MP3 |
+| `tools/suara` | perekam suara |
+
+## Alamat
+
+| Alamat | Isi | Syarat |
+|---|---|---|
+| `/masuk`, `/daftar` | login dan pendaftaran | belum masuk |
+| `/main` | pilih anak. Langsung lanjut kalau anaknya satu. | masuk |
+| `/main/{anak}` | pilih pelajaran, topik, babak | masuk |
+| `/main/{anak}/stiker` | album | masuk |
+| `POST /main/{anak}/{topik}/{babak}` | mulai atau lanjutkan babak | masuk |
+| `/kuis/{babak}` | soal | masuk |
+| `POST /kuis/{babak}/jawaban` | kirim jawaban | masuk |
+| `/orangtua/pin` | isi atau ganti PIN | masuk |
+| `/orangtua` | laporan dan profil anak | masuk dan PIN |
+
+## Satu jawaban
+
+```mermaid
+sequenceDiagram
+  participant H as Halaman
+  participant S as Server
+  participant D as Database
+  H->>H: Nilai sendiri, langsung tampilkan hasil
+  H->>S: Kirim jawaban
+  S->>D: Kunci babak, baca soalnya
+  S->>S: Nilai ulang
+  alt Salah
+    S->>D: Tambah hitungan salah
+  else Benar
+    S->>D: Simpan waktu, buat soal berikutnya atau tutup babak
+  end
+  S-->>H: Progres dan soal berikutnya
+```
+
+- Kunci jawaban ikut dikirim ke halaman supaya hasilnya muncul tanpa menunggu internet. Anak yang membuka alat pengembang browser bisa melihatnya. Untuk latihan di rumah, itu bisa diterima.
+- Jawaban dikirim berurutan. Kalau internet putus, jawaban menunggu di halaman dan bisa dikirim lagi.
+- Mengirim jawaban benar dua kali tidak mengubah apa pun.
+- Setelah dua soal berturut-turut butuh bantuan, tingkat soal turun. Dua kali benar langsung menaikkannya lagi. Aturannya di `src/quiz/difficulty.rs`.
 
 ## Bank soal
 
@@ -21,6 +81,7 @@ Skor dihitung dari `quiz_questions`, tidak disimpan terpisah. Stiker juga: babak
 Menambah template:
 1. Tulis fungsinya di `bank.rs` atau `english.rs`, lalu daftarkan di `mathematics` atau `generate`.
 2. Tambahkan pemeriksaan jawabannya di `the_key_agrees_with_the_story` atau `the_english_key_agrees_with_what_is_heard`.
+3. Kalau bentuk soalnya baru, ubah `src/quiz/question.rs` dan `resources/js/types.ts` bersamaan.
 
 Pelajaran sebuah topik ditentukan `Topic::subject` di server dan `PLACES` di `resources/js/lib/places.ts`.
 
@@ -37,5 +98,14 @@ Teks soal berasal dari `bank.rs` dan `english.rs`, teks halaman dari `resources/
 ## Keamanan
 
 - Setiap query anak dan babak dibatasi ke pemilik akun.
-- PIN: 5 percobaan per 10 menit.
-- Row Level Security aktif di semua tabel tanpa policy, supaya Data API Supabase tidak bisa membaca apa pun. Migrasi yang menambah tabel harus mengaktifkannya juga.
+- Pendaftaran tertutup setelah akun pertama. `REGISTRATION_OPEN=true` membukanya.
+- PIN: 5 percobaan per 10 menit. Area orang tua terkunci lagi setelah 15 menit atau begitu halaman main dibuka.
+- Kata sandi dan PIN disimpan sebagai hash.
+- Row Level Security aktif di semua tabel tanpa policy, supaya Data API Supabase tidak bisa membaca apa pun.
+- Rahasia hanya lewat environment variable. Daftarnya di `README.md`.
+
+## Batas yang diketahui
+
+- Reset kata sandi lewat email belum ada. Pengelola menjalankan `akun:sandi`.
+- Undangan untuk keluarga lain belum ada.
+- Latihan butuh internet. Halaman tidak bisa dibuka saat offline.

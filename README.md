@@ -2,6 +2,15 @@
 
 Latihan Matematika dan Bahasa Inggris kelas 1 SD. Anak menyelesaikan babak berisi 6 soal dan membuka stiker: hewan di Matematika, makanan di Bahasa Inggris. Orang tua melihat laporannya.
 
+## Dokumen
+
+- [PRD](docs/PRD.md): tujuan, cakupan, fitur
+- [Arsitektur](docs/architecture.md): susunan kode dan jalannya data
+- [Schema](docs/schema.md): tabel database dan migrasi
+- [Design](docs/design.md): warna, huruf, tempat, aturan tampilan
+- [Alur](docs/feature-map.md), [bank soal](docs/bank-soal.md), [sumber fakta stiker](docs/stiker.md)
+- [Changelog](CHANGELOG.md)
+
 ## Jalankan di VS Code
 
 Butuh Rust 1.99+, Node.js 22.18+, dan PostgreSQL.

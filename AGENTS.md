@@ -1,6 +1,6 @@
 # AGENTS.md: Jadi Tahu
 
-Website latihan Matematika untuk anak kelas 1 SD. `CLAUDE.md` mengimpor file ini.
+Website latihan Matematika dan Bahasa Inggris untuk anak kelas 1 SD. `CLAUDE.md` mengimpor file ini.
 
 ## Perintah
 
@@ -15,7 +15,7 @@ Website latihan Matematika untuk anak kelas 1 SD. `CLAUDE.md` mengimpor file ini
 - `src/quiz/`: bank soal, penilaian, aturan naik turun tingkat. Tidak menyentuh database.
 - `src/http/handlers/`: satu file per halaman atau sumber data
 - `src/models/`, `database/migrations/`
-- `resources/js/lib/stickers.ts`: nama dan fakta stiker. Gambarnya di `resources/js/components/animals.tsx`.
+- `resources/js/lib/stickers.ts`: nama dan fakta stiker. Gambarnya di `animals.tsx` dan `foods.tsx` dalam `resources/js/components`.
 - `resources/js/lib/places.ts`: tempat setiap topik. Gambarnya di `resources/js/components/Scene.tsx`.
 - `resources/js/pages/`: halaman. `resources/js/quiz/`: gambar soal dan cara menjawab.
 
@@ -24,6 +24,9 @@ Website latihan Matematika untuk anak kelas 1 SD. `CLAUDE.md` mengimpor file ini
 - Baca `docs/PRD.md` sebelum menambah fitur. Jangan menambah di luar cakupan.
 - Jangan ubah stack tanpa persetujuan.
 - Baca `docs/design.md` sebelum mengubah tampilan.
+- Baca `docs/schema.md` sebelum mengubah database atau isi `content`. Perbarui setelah menambah migrasi.
+- Catat perubahan yang terasa oleh pengguna di `CHANGELOG.md`, bagian "Belum dirilis".
+- Kalimat yang dibacakan harus punya rekaman. Lihat `tools/suara/README.md`.
 - Validasi input di server. Batasi query ke pemilik akun.
 - Hindari `.unwrap()` di luar test.
 - Secret hanya lewat environment variable.
