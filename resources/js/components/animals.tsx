@@ -4,6 +4,7 @@ import type { AnimalName } from '@/lib/stickers';
 
 const INK = '#14284b';
 
+/** Drawn on a sheet of 120 by 120. */
 export const ANIMALS: Record<AnimalName, ReactNode> = {
     kapibara: (
         <>
@@ -386,11 +387,3 @@ export const ANIMALS: Record<AnimalName, ReactNode> = {
         </>
     ),
 };
-
-export function AnimalArt({ animal, className }: { animal: AnimalName; className?: string }) {
-    return (
-        <svg viewBox="-4 -4 128 128" aria-hidden="true" className={className}>
-            {ANIMALS[animal]}
-        </svg>
-    );
-}

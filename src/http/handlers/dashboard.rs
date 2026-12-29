@@ -23,6 +23,7 @@ struct RoundRow {
 
 #[derive(Serialize)]
 struct TopicSummary {
+    topic: &'static str,
     title: &'static str,
     finished_rounds: usize,
     answered: i64,
@@ -88,6 +89,7 @@ fn report(child: Child, rows: &[RoundRow]) -> ChildReport {
             let of_topic: Vec<&&RoundRow> = rows.iter().filter(|row| row.topic == topic.slug()).collect();
 
             TopicSummary {
+                topic: topic.slug(),
                 title: topic.title(),
                 finished_rounds: LEVELS
                     .filter(|level| {

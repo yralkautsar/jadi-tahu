@@ -1,10 +1,13 @@
 import { Form, Head, Link, router, usePoll } from '@inertiajs/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
+import { PLACES, SUBJECTS, type SubjectSlug } from '@/lib/places';
 import { GREETING } from '@/lib/spoken';
 import { speak } from '@/lib/speech';
+import type { TopicSlug } from '@/types';
 
 interface Topic {
+    topic: TopicSlug;
     title: string;
     finished_rounds: number;
     answered: number;
@@ -89,41 +92,16 @@ function Report({ child, questionsPerRound }: { child: Child; questionsPerRound:
                 <>
                     <p className="mt-2 max-w-prose text-lg text-pretty">{finding(child)}</p>
 
-                    <h3 className="mt-8 text-lg font-semibold">Matematika</h3>
-                    <p className="text-sm text-neutral-600">
+                    <p className="mt-8 text-sm text-neutral-600">
                         Benar langsung berarti dijawab benar tanpa petunjuk, pada percobaan pertama.
                     </p>
-                    <table className="mt-3 w-full text-left tabular-nums">
-                        <thead className="text-sm text-neutral-600">
-                            <tr className="border-b border-neutral-300">
-                                <th className="py-2 pr-3 font-medium">Topik</th>
-                                <th className="py-2 pr-3 text-right font-medium">Benar langsung</th>
-                                <th className="py-2 text-right font-medium">Babak selesai</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {child.topics.map((topic) => (
-                                <tr key={topic.title} className="border-b border-neutral-200">
-                                    <th scope="row" className="py-3 pr-3 font-medium">
-                                        {topic.title}
-                                        {topic.in_progress && (
-                                            <span className="block text-sm font-normal text-neutral-600">
-                                                Sedang berlangsung
-                                            </span>
-                                        )}
-                                    </th>
-                                    <td className="py-3 pr-3 text-right">
-                                        {topic.answered > 0 ? (
-                                            `${topic.first_try} dari ${topic.answered} soal`
-                                        ) : (
-                                            <span className="text-neutral-600">Belum dimulai</span>
-                                        )}
-                                    </td>
-                                    <td className="py-3 text-right">{topic.finished_rounds} dari 3</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    {(Object.keys(SUBJECTS) as SubjectSlug[]).map((subject) => (
+                        <Subject
+                            key={subject}
+                            title={SUBJECTS[subject].title}
+                            topics={child.topics.filter(({ topic }) => PLACES[topic].subject === subject)}
+                        />
+                    ))}
 
                     {child.recent.length > 0 && (
                         <>
@@ -156,6 +134,51 @@ function Report({ child, questionsPerRound }: { child: Child; questionsPerRound:
                 <p className="mt-2 text-lg">Belum ada soal yang dijawab. Laporan muncul setelah soal pertama.</p>
             )}
         </section>
+    );
+}
+
+function Subject({ title, topics }: { title: string; topics: Topic[] }) {
+    return (
+        <>
+            <h3 className="mt-6 text-lg font-semibold">{title}</h3>
+            <table className="mt-3 w-full table-fixed text-left tabular-nums">
+                <thead className="text-sm text-neutral-600">
+                    <tr className="border-b border-neutral-300">
+                        <th className="w-2/5 py-2 pr-3 font-medium">Topik</th>
+                        <th className="py-2 pr-3 text-right font-medium">Benar langsung</th>
+                        <th className="py-2 text-right font-medium">Babak selesai</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {topics.map((topic) => (
+                        <tr key={topic.title} className="border-b border-neutral-200">
+                            <th scope="row" className="py-3 pr-3 font-medium">
+                                {topic.title}
+                                {PLACES[topic.topic].meaning && (
+                                    <span className="font-normal text-neutral-600">
+                                        {' '}
+                                        ({PLACES[topic.topic].meaning?.toLowerCase()})
+                                    </span>
+                                )}
+                                {topic.in_progress && (
+                                    <span className="block text-sm font-normal text-neutral-600">
+                                        Sedang berlangsung
+                                    </span>
+                                )}
+                            </th>
+                            <td className="py-3 pr-3 text-right">
+                                {topic.answered > 0 ? (
+                                    `${topic.first_try} dari ${topic.answered} soal`
+                                ) : (
+                                    <span className="text-neutral-600">Belum dimulai</span>
+                                )}
+                            </td>
+                            <td className="py-3 text-right">{topic.finished_rounds} dari 3</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </>
     );
 }
 

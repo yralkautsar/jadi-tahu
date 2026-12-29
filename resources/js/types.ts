@@ -17,7 +17,59 @@ export type ShapeName = 'lingkaran' | 'segitiga' | 'persegi' | 'persegi_panjang'
 
 export type ObjectName = 'jam' | 'roda' | 'pizza' | 'tenda' | 'ubin';
 
-export type TopicSlug = 'menghitung' | 'membandingkan' | 'menambah' | 'mengurangi' | 'bentuk-pola';
+export type TopicSlug =
+    | 'menghitung'
+    | 'membandingkan'
+    | 'menambah'
+    | 'mengurangi'
+    | 'bentuk-pola'
+    | 'animals'
+    | 'colors'
+    | 'numbers'
+    | 'describing-animals';
+
+export type ThingName =
+    | 'cat'
+    | 'dog'
+    | 'fish'
+    | 'duck'
+    | 'rabbit'
+    | 'cow'
+    | 'bird'
+    | 'elephant'
+    | 'giraffe'
+    | 'zebra'
+    | 'penguin'
+    | 'turtle'
+    | 'butterfly'
+    | 'owl'
+    | 'bat'
+    | 'whale'
+    | 'octopus'
+    | 'capybara'
+    | 'paint'
+    | 'balloon'
+    | 'ball'
+    | 'car'
+    | 'hat';
+
+export type PaintName =
+    | 'red'
+    | 'blue'
+    | 'yellow'
+    | 'green'
+    | 'orange'
+    | 'purple'
+    | 'pink'
+    | 'brown'
+    | 'black'
+    | 'white';
+
+export interface Picture {
+    thing: ThingName;
+    paint: PaintName | null;
+    small: boolean;
+}
 
 export interface Group {
     item: ItemName;
@@ -38,13 +90,23 @@ export type Scene =
     | { kind: 'rows'; groups: Group[] }
     | { kind: 'sequence'; cells: Cell[] }
     | { kind: 'shape'; shape: ShapeName }
-    | { kind: 'object'; name: ObjectName };
+    | { kind: 'object'; name: ObjectName }
+    | { kind: 'picture'; picture: Picture };
 
 export type Card =
     | { kind: 'number'; value: number }
     | { kind: 'items'; item: ItemName; count: number; label: string; large: boolean }
     | { kind: 'pair'; item: ItemName; left: number; right: number }
-    | { kind: 'shape'; shape: ShapeName; color: number; label: string | null };
+    | { kind: 'shape'; shape: ShapeName; color: number; label: string | null }
+    | { kind: 'picture'; picture: Picture; word: string }
+    | { kind: 'word'; text: string };
+
+/** One word or sentence the child meets before an English round. */
+export interface Word {
+    english: string;
+    meaning: string;
+    face: Card;
+}
 
 export interface Token {
     shape: ShapeName;
@@ -76,12 +138,20 @@ export interface Sort {
     into: string;
 }
 
+export interface Gather {
+    kind: 'gather';
+    pictures: { picture: Picture; word: string; belongs: boolean }[];
+    into: string;
+}
+
 export interface Question {
     template: string;
     prompt: string;
     hint: string;
+    /** English text read aloud after the prompt. Questions saved before Bahasa Inggris have no such field. */
+    listen?: string | null;
     scene: Scene;
-    interaction: Choice | Fill | Sort;
+    interaction: Choice | Fill | Sort | Gather;
 }
 
 export interface CurrentQuestion {

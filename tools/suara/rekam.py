@@ -1,19 +1,33 @@
 """Merekam semua kalimat aplikasi ke public/suara. Cara pakainya ada di README.md di folder ini."""
 
+import os
 import re
 import subprocess
-import sys
-from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
+from functools import cache
 from pathlib import Path
 
 import numpy as np
 import soundfile
+from libra_tts import LibraTTS
 
 ROOT = Path(__file__).resolve().parents[2]
+FOLDER = ROOT / "public/suara/maya"
+ENGLISH = "en:"
 LOUDNESS = 0.1
 SMALL = "nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas".split()
 
-Reader = Callable[[str], tuple[np.ndarray, int]]
+# Pengambilan pertama kalimat ini kurang jelas, jadi dipakai pengambilan yang lain.
+TAKES = {
+    "en:giraffe": 2,
+    "en:owl": 6,
+    "Artinya penyu.": 1,
+    "Cari yang artinya ungu.": 1,
+    "Kakek memberi 1 apel lagi.": 5,
+    "Kakek memberi 2 apel lagi.": 3,
+    "Kakek memberi 3 apel lagi.": 3,
+    "Kakek memberi 4 apel lagi.": 1,
+}
 
 
 def number_in_words(n: int) -> str:
@@ -21,60 +35,46 @@ def number_in_words(n: int) -> str:
         return SMALL[n]
     if n < 20:
         return f"{SMALL[n - 10]} belas"
-    return f"{SMALL[n // 10]} puluh {SMALL[n % 10] if n % 10 else ''}".strip()
+    if n < 100:
+        return f"{SMALL[n // 10]} puluh {SMALL[n % 10] if n % 10 else ''}".strip()
+    return f"{SMALL[n // 100]} ratus {number_in_words(n % 100) if n % 100 else ''}".strip()
 
 
-def spoken(text: str) -> str:
-    words = re.sub(r"\d+", lambda match: number_in_words(int(match[0])), text)
+def spoken(sentence: str) -> str:
+    """Kalimat Indonesia dibaca dengan angka dalam huruf, dan selalu ditutup tanda baca."""
+    words = sentence.removeprefix(ENGLISH)
+    if not sentence.startswith(ENGLISH):
+        words = re.sub(r"\d+", lambda match: number_in_words(int(match[0])), words)
     return words if words[-1] in ".!?" else f"{words}."
 
 
-def clip_name(text: str) -> str:
-    """FNV-1a, sama dengan clipName di resources/js/lib/speech.ts."""
+def sentences(text: str) -> list[str]:
+    """Sama dengan `sentences` di resources/js/lib/speech.ts."""
+    if text.startswith(ENGLISH):
+        return [text]
+    return [part.strip() for part in re.findall(r"[^.!?]+[.!?]*", text)]
+
+
+def clip_name(sentence: str) -> str:
+    """FNV-1a, sama dengan `clipName` di resources/js/lib/speech.ts."""
     value = 0x811C9DC5
-    for byte in text.encode():
+    for byte in sentence.encode():
         value = ((value ^ byte) * 0x01000193) & 0xFFFFFFFF
     return f"{value:08x}"
 
 
-def all_texts() -> list[str]:
+def all_sentences() -> list[str]:
     commands = (["cargo", "run", "-q", "--example", "kalimat"], ["node", "tools/suara/halaman.ts"])
     lines = "\n".join(
         subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True, encoding="utf-8").stdout
         for command in commands
     )
-    return sorted({line for line in lines.splitlines() if line})
+    return sorted({sentence for line in lines.splitlines() for sentence in sentences(line)})
 
 
-def supertonic(folder: Path) -> Reader:
-    import sherpa_onnx
-
-    files = (
-        "duration_predictor.int8.onnx",
-        "text_encoder.int8.onnx",
-        "vector_estimator.int8.onnx",
-        "vocoder.int8.onnx",
-        "tts.json",
-        "unicode_indexer.bin",
-        "voice.bin",
-    )
-    model = sherpa_onnx.OfflineTtsModelConfig(
-        num_threads=2,
-        supertonic=sherpa_onnx.OfflineTtsSupertonicModelConfig(*(str(folder / name) for name in files)),
-    )
-    engine = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=model, max_num_sentences=10))
-    settings = sherpa_onnx.GenerationConfig()
-    settings.sid = 0  # F1
-    settings.speed = 0.92
-    settings.num_steps = 12
-    settings.silence_scale = 1.0
-    settings.extra = {"lang": "id"}
-
-    def read(text: str) -> tuple[np.ndarray, int]:
-        audio = engine.generate(spoken(text), settings)
-        return np.array(audio.samples, dtype=np.float32), audio.sample_rate
-
-    return read
+@cache
+def engine() -> LibraTTS:
+    return LibraTTS(backend="onnx", threads=1)
 
 
 def tidy(samples: np.ndarray, rate: int) -> np.ndarray:
@@ -88,28 +88,32 @@ def tidy(samples: np.ndarray, rate: int) -> np.ndarray:
     return samples * min(gain, 0.95 / level.max())
 
 
-def save(path: Path, samples: np.ndarray, rate: int) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    soundfile.write(path, samples, rate, format="MP3", bitrate_mode="VARIABLE", compression_level=0.8)
+def record(sentence: str) -> str:
+    language = "en" if sentence.startswith(ENGLISH) else "id"
+    samples = engine().synthesize(
+        spoken(sentence), voice="maya", style="warm", pace="slow", lang=language, seed=TAKES.get(sentence, 0)
+    )
+    rate = engine().sample_rate
+    clip = FOLDER / f"{clip_name(sentence)}.mp3"
+    soundfile.write(clip, tidy(samples, rate), rate, format="MP3", bitrate_mode="VARIABLE", compression_level=0.8)
+    return sentence
 
 
-def record_all(read: Reader, folder: Path) -> None:
-    texts = all_texts()
-    wanted = {clip_name(text): text for text in texts}
-    assert len(wanted) == len(texts), "Dua kalimat punya nama berkas yang sama"
+def main() -> None:
+    wanted = {clip_name(sentence): sentence for sentence in all_sentences()}
+    FOLDER.mkdir(parents=True, exist_ok=True)
 
-    for old in folder.glob("*.mp3"):
+    for old in FOLDER.glob("*.mp3"):
         if old.stem not in wanted:
             old.unlink()
 
-    missing = {name: text for name, text in wanted.items() if not (folder / f"{name}.mp3").exists()}
+    missing = [sentence for name, sentence in wanted.items() if not (FOLDER / f"{name}.mp3").exists()]
     print(f"{len(wanted)} kalimat, {len(missing)} belum direkam", flush=True)
 
-    for number, (name, text) in enumerate(missing.items(), 1):
-        samples, rate = read(text)
-        save(folder / f"{name}.mp3", tidy(samples, rate), rate)
-        print(f"{number}/{len(missing)} {text}", flush=True)
+    with ProcessPoolExecutor(os.cpu_count()) as pool:
+        for number, sentence in enumerate(pool.map(record, missing), 1):
+            print(f"{number}/{len(missing)} {sentence}", flush=True)
 
 
 if __name__ == "__main__":
-    record_all(supertonic(Path(sys.argv[1])), ROOT / "public/suara/f1")
+    main()

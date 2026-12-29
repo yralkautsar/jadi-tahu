@@ -29,6 +29,9 @@ fn right(question: &Question) -> Value {
         Interaction::Sort { tokens, .. } => {
             json!({ "placed": (0..tokens.len()).filter(|index| tokens[*index].belongs).collect::<Vec<_>>() })
         }
+        Interaction::Gather { pictures, .. } => {
+            json!({ "placed": (0..pictures.len()).filter(|index| pictures[*index].belongs).collect::<Vec<_>>() })
+        }
     }
 }
 

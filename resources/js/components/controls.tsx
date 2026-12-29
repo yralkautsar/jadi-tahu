@@ -39,12 +39,12 @@ export function CloseButton({ className = '', ...props }: ComponentProps<'button
     );
 }
 
-export function SpeakButton({ text, className = '' }: { text: string; className?: string }) {
+export function SpeakButton({ text, className = '' }: { text: string | string[]; className?: string }) {
     return (
         <button
             type="button"
             aria-label="Dengarkan"
-            onClick={() => speak(text)}
+            onClick={() => speak(...[text].flat())}
             className={`flex size-16 shrink-0 items-center justify-center rounded-full bg-tinta text-white transition-transform active:scale-90 ${className}`}
         >
             <svg

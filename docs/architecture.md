@@ -16,21 +16,23 @@ Skor dihitung dari `quiz_questions`, tidak disimpan terpisah. Stiker juga: babak
 
 ## Bank soal
 
-`src/quiz/bank.rs` membuat soal dari 30 template dengan angka acak. `tests/bank.rs` menghitung ulang jawaban dari kalimat soal dan gambarnya.
+`src/quiz/bank.rs` membuat soal Matematika dari 30 template dengan angka acak. `src/quiz/english.rs` membuat soal Bahasa Inggris dari 24 template dan daftar kata. `tests/bank.rs` mencari ulang jawaban dari kalimat soal, suara, dan gambarnya.
 
 Menambah template:
-1. Tulis fungsinya di `bank.rs`, lalu daftarkan di `generate`.
-2. Tambahkan perhitungan jawabannya di `the_key_agrees_with_the_story`.
+1. Tulis fungsinya di `bank.rs` atau `english.rs`, lalu daftarkan di `mathematics` atau `generate`.
+2. Tambahkan pemeriksaan jawabannya di `the_key_agrees_with_the_story` atau `the_english_key_agrees_with_what_is_heard`.
+
+Pelajaran sebuah topik ditentukan `Topic::subject` di server dan `PLACES` di `resources/js/lib/places.ts`.
 
 ## Stiker
 
-Server hanya mengirim babak mana yang selesai. Nama, fakta, dan gambar hewan ada di `resources/js/lib/stickers.ts` dan `resources/js/components/animals.tsx`.
+Server hanya mengirim babak mana yang selesai. Nama dan fakta ada di `resources/js/lib/stickers.ts`. Gambarnya di `animals.tsx` dan `foods.tsx` dalam `resources/js/components`.
 
 ## Suara
 
-Setiap teks yang diucapkan punya satu MP3 di `public/suara/f1`. Nama berkasnya hash dari teks itu, jadi halaman bisa mencarinya tanpa daftar. `resources/js/lib/speech.ts` memutarnya. Kalau rekaman gagal dimuat, suara bawaan perangkat dipakai.
+Setiap kalimat yang diucapkan punya satu MP3 di `public/suara/maya`. Teks Inggris diawali `en:` dan direkam utuh. Nama berkasnya hash dari kalimat itu, jadi halaman bisa mencarinya tanpa daftar. `resources/js/lib/speech.ts` memutarnya. Kalau rekaman gagal dimuat, suara bawaan perangkat dipakai.
 
-Teks soal berasal dari `bank.rs`, teks halaman dari `resources/js/lib/spoken.ts`. Setelah mengubahnya, rekam ulang dengan `tools/suara`. `tests/speech.rs` gagal kalau ada soal yang belum direkam.
+Teks soal berasal dari `bank.rs` dan `english.rs`, teks halaman dari `resources/js/lib/spoken.ts`. Setelah mengubahnya, rekam ulang dengan `tools/suara`. `tests/speech.rs` gagal kalau ada soal yang belum direkam.
 
 ## Keamanan
 

@@ -1,11 +1,16 @@
-/** One recording per text the app can say. A new voice gets a new folder, so no device keeps the old one. */
-const VOICE = '/suara/f1';
+/** One recording per sentence the app can say. A new voice gets a new folder, so no device keeps the old one. */
+const VOICE = '/suara/maya';
 const PAUSE_MS = 250;
 
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 const clips = new Map<string, Promise<string>>();
 let player: HTMLAudioElement | null = null;
 let turn = 0;
+
+/** English texts are recorded whole. tools/suara/rekam.py and tests/speech.rs split texts the same way. */
+function sentences(text: string): string[] {
+    return text.startsWith('en:') ? [text] : (text.match(/[^.!?]+[.!?]*/g) ?? []).map((part) => part.trim());
+}
 
 /** FNV-1a. tools/suara/rekam.py and tests/speech.rs name the recordings the same way. */
 function clipName(text: string): string {
@@ -62,7 +67,7 @@ async function read(texts: string[], mine: number): Promise<void> {
     player ??= new Audio();
 
     try {
-        for (const [index, url] of (await Promise.all(texts.map(load))).entries()) {
+        for (const [index, url] of (await Promise.all(texts.flatMap(sentences).map(load))).entries()) {
             if (index > 0) {
                 await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
             }
@@ -76,22 +81,25 @@ async function read(texts: string[], mine: number): Promise<void> {
     } catch (error) {
         // The browser refuses sound until the first touch. The speaker button is there for that.
         if (mine === turn && !(error instanceof DOMException && error.name === 'NotAllowedError')) {
-            speakWithDevice(texts.join(' '));
+            texts.forEach(speakWithDevice);
         }
     }
 }
 
+/** Several texts queue up, each in its own language. */
 function speakWithDevice(text: string): void {
+    const isEnglish = text.startsWith('en:');
     // Older Android versions still report Indonesian as "in".
-    const voice = synth?.getVoices().find(({ lang }) => /^(id|in)([-_]|$)/i.test(lang));
+    const language = isEnglish ? /^en([-_]|$)/i : /^(id|in)([-_]|$)/i;
+    const voice = synth?.getVoices().find(({ lang }) => language.test(lang));
 
     if (!synth || !voice) {
         return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(isEnglish ? text.slice(3) : text);
     utterance.voice = voice;
-    utterance.lang = 'id-ID';
+    utterance.lang = voice.lang;
     utterance.rate = 0.9;
     synth.speak(utterance);
 }

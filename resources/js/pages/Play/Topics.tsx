@@ -8,9 +8,10 @@ import { Scene } from '@/components/Scene';
 import { SiTahu } from '@/components/SiTahu';
 import { StickerArt } from '@/components/StickerArt';
 import { sound } from '@/lib/sound';
-import { GREETING } from '@/lib/spoken';
+import { PictureArt } from '@/components/things';
+import { GREETING, topicTexts } from '@/lib/spoken';
 import { speak } from '@/lib/speech';
-import { PLACES } from '@/lib/places';
+import { PLACES, SUBJECTS, type SubjectSlug } from '@/lib/places';
 import { stickerFor } from '@/lib/stickers';
 import type { Child, RoundStatus, TopicSlug } from '@/types';
 
@@ -33,7 +34,7 @@ const ACTIONS: Record<RoundStatus, string> = {
     done: 'main lagi',
 };
 
-const PILL = 'flex min-h-12 items-center rounded-full bg-white px-4 sm:px-5';
+const PILL = 'flex min-h-12 items-center rounded-full bg-white px-3.5 sm:px-5';
 
 export default function Topics({ child, topics, siblings }: Props) {
     const asked = new URLSearchParams(usePage().url.split('?')[1]).get('topik');
@@ -41,6 +42,8 @@ export default function Topics({ child, topics, siblings }: Props) {
     const [opening, setOpening] = useState<number | null>(null);
 
     const current = topics.find(({ topic }) => topic === active) ?? topics[0]!;
+    const { subject, meaning } = PLACES[current.topic];
+    const inSubject = topics.filter(({ topic }) => PLACES[topic].subject === subject);
     const next = current.rounds.findIndex((status) => status === 'open' || status === 'in_progress');
     const greeting = `Halo, ${child.name}! Mau cari tahu apa?`;
     const earned = topics.flatMap(({ rounds }) => rounds).filter((status) => status === 'done').length;
@@ -48,7 +51,18 @@ export default function Topics({ child, topics, siblings }: Props) {
     function visit({ topic, title }: Topic) {
         setActive(topic);
         sound.tap();
-        speak(title);
+        speak(...topicTexts(title, PLACES[topic].meaning));
+    }
+
+    function change(to: SubjectSlug) {
+        setActive(
+            startingTopic(
+                topics.filter(({ topic }) => PLACES[topic].subject === to),
+                null,
+            ),
+        );
+        sound.tap();
+        speak(SUBJECTS[to].title);
     }
 
     function play(level: number) {
@@ -64,17 +78,17 @@ export default function Topics({ child, topics, siblings }: Props) {
             <Head title="Pilih babak" />
             <Scene key={current.topic} topic={current.topic} />
 
-            <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 pt-4 sm:px-6 pendek:flex-nowrap pendek:pt-2">
+            <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 pt-4 sm:px-6 pendek:flex-nowrap pendek:pt-2">
                 <div className="flex items-center gap-3">
-                    <SiTahu mood="senang" className="w-16 shrink-0 pendek:w-11" />
-                    <div className="flex items-center gap-3 rounded-kartu bg-white py-1.5 pr-1.5 pl-4 pendek:hidden">
+                    <SiTahu mood="senang" className="w-12 shrink-0 sm:w-16 pendek:w-11" />
+                    <div className="flex items-center gap-3 rounded-kartu bg-white py-1.5 pr-1.5 pl-4 max-sm:hidden pendek:hidden">
                         <p className="text-lg leading-tight font-bold sm:text-xl">{greeting}</p>
                         <SpeakButton text={GREETING} />
                     </div>
                 </div>
                 <nav className="flex flex-wrap gap-2 font-bold sm:text-lg">
                     <Link href={`/main/${child.id}/stiker`} className={PILL}>
-                        Album stiker, {earned} dari {topics.length * 3}
+                        Album, {earned} dari {topics.length * 3}
                     </Link>
                     {siblings && (
                         <Link href="/main" className={PILL}>
@@ -87,10 +101,33 @@ export default function Topics({ child, topics, siblings }: Props) {
                 </nav>
             </header>
 
+            <div
+                role="group"
+                aria-label="Pelajaran"
+                className="mx-auto mt-3 flex rounded-full bg-white p-1.5 pendek:absolute pendek:top-1.5 pendek:left-22 pendek:mt-0"
+            >
+                {(Object.keys(SUBJECTS) as SubjectSlug[]).map((slug) => (
+                    <button
+                        key={slug}
+                        type="button"
+                        aria-pressed={slug === subject}
+                        onClick={() => change(slug)}
+                        className="min-h-12 rounded-full px-5 font-display text-lg leading-none font-bold transition-transform active:scale-95 aria-pressed:bg-tinta aria-pressed:text-white sm:text-xl pendek:min-h-11 pendek:px-3 pendek:text-base"
+                    >
+                        {SUBJECTS[slug].title}
+                    </button>
+                ))}
+            </div>
+
             <main className="flex grow flex-col px-4 sm:px-6">
-                <h1 className="huruf-besar mt-4 text-center text-4xl sm:mt-5 sm:text-7xl pendek:mt-0 pendek:text-3xl">
+                <h1 className="huruf-besar mt-3 text-center text-4xl sm:text-7xl pendek:mt-0 pendek:text-3xl">
                     {current.title}
                 </h1>
+                {meaning && (
+                    <p className="mt-2 text-center font-display text-xl leading-none font-bold sm:mt-3 sm:text-3xl pendek:hidden">
+                        {meaning}
+                    </p>
+                )}
 
                 <ol
                     key={current.topic}
@@ -113,7 +150,7 @@ export default function Topics({ child, topics, siblings }: Props) {
 
             <nav aria-label="Topik" className="sticky bottom-0 z-10 px-2 pb-3 sm:pb-4 pendek:pb-1.5">
                 <ul className="mx-auto flex w-fit max-w-full gap-1 rounded-[28px] bg-white p-2 sm:gap-2 pendek:p-1">
-                    {topics.map((topic) => (
+                    {inSubject.map((topic) => (
                         <li key={topic.topic}>
                             <button
                                 type="button"
@@ -166,7 +203,7 @@ interface RoundProps {
 
 /** On a phone the three spots zigzag down the screen, on a wide screen they stand in a row. */
 function Round({ topic, level, status, isNext, disabled, opening, onPlay }: RoundProps) {
-    const { animal, name } = stickerFor(topic, level);
+    const { picture, name } = stickerFor(topic, level);
     const locked = status === 'locked';
     const done = status === 'done';
 
@@ -180,11 +217,11 @@ function Round({ topic, level, status, isNext, disabled, opening, onPlay }: Roun
                 className="mx-auto flex w-full max-w-80 flex-col pendek:max-w-38 items-center rounded-kartu transition-transform enabled:active:scale-95"
             >
                 <StickerArt
-                    animal={animal}
+                    picture={picture}
                     look={done ? 'open' : locked ? 'locked' : 'secret'}
-                    className={`relative z-10 aspect-square w-[68%] sm:w-[76%] ${HOVERS.has(animal) ? '-translate-y-[9%]' : ''} ${isNext ? 'animate-ajak' : ''}`}
+                    className={`relative z-10 aspect-square w-[68%] sm:w-[76%] ${HOVERS.has(picture) ? '-translate-y-[9%]' : ''} ${isNext ? 'animate-ajak' : ''}`}
                 />
-                <Mound animal={animal} className="-mt-[22%] w-full" />
+                <Mound picture={picture} className="-mt-[22%] w-full" />
                 <span
                     className={`relative z-10 -mt-7 flex min-h-12 items-center gap-2 rounded-full border-3 border-tinta px-4 font-display text-xl leading-none font-bold sm:text-2xl pendek:min-h-11 pendek:text-lg ${
                         locked ? 'bg-white' : done ? 'bg-white' : 'bg-jalan text-white'
@@ -244,6 +281,20 @@ const SIGNS: Record<TopicSlug, ReactNode> = {
         <span className="flex gap-0.5">
             <ShapeArt shape="lingkaran" color={0} className="size-6 sm:size-9" />
             <ShapeArt shape="segitiga" color={2} className="size-6 sm:size-9" />
+        </span>
+    ),
+    animals: <PictureArt picture={{ thing: 'cat', paint: null, small: false }} className="size-9 sm:size-12" />,
+    colors: (
+        <span className="flex">
+            <PictureArt picture={{ thing: 'paint', paint: 'red', small: false }} className="size-6 sm:size-9" />
+            <PictureArt picture={{ thing: 'paint', paint: 'blue', small: false }} className="size-6 sm:size-9" />
+        </span>
+    ),
+    numbers: <span className="font-display text-2xl leading-none font-extrabold sm:text-4xl">one</span>,
+    'describing-animals': (
+        <span className="flex items-end">
+            <PictureArt picture={{ thing: 'dog', paint: null, small: false }} className="size-9 sm:size-12" />
+            <PictureArt picture={{ thing: 'dog', paint: null, small: false }} className="size-5 sm:size-7" />
         </span>
     ),
 };

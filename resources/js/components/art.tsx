@@ -5,7 +5,7 @@ import type { ItemName, ObjectName, ShapeName } from '@/types';
 
 const INK = '#14284b';
 
-const ITEMS: Record<ItemName, ReactNode> = {
+export const ITEMS: Record<ItemName, ReactNode> = {
     apel: (
         <>
             <path

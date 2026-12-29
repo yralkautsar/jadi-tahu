@@ -24,7 +24,9 @@ export function isCorrect({ interaction }: Question, answer: Answer): boolean {
         return interaction.have + answer.placed.length === interaction.target;
     }
 
-    return interaction.tokens.every((token, index) => token.belongs === answer.placed.includes(index));
+    const choices = interaction.kind === 'sort' ? interaction.tokens : interaction.pictures;
+
+    return choices.every(({ belongs }, index) => belongs === answer.placed.includes(index));
 }
 
 function csrfToken(): string {

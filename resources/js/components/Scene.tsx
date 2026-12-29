@@ -52,6 +52,36 @@ function Leaf({ x, y, turn, size = 1, color }: Spot & { turn: number; color: str
     );
 }
 
+function FruitTree({ x, y, size = 1, fruit }: Spot & { fruit: string }) {
+    return (
+        <g transform={`translate(${x} ${y}) scale(${size})`}>
+            <path d="M-16 0c6-40 6-80 0-120h34c-6 40-4 80 2 120Z" fill="#8a5a3b" />
+            <circle cx="-54" cy="-150" r="56" fill="#55ab48" />
+            <circle cx="56" cy="-146" r="58" fill="#55ab48" />
+            <circle cx="0" cy="-200" r="72" fill="#68bd59" />
+            <path
+                d="M-60-160h.1M-20-226h.1M34-196h.1M70-150h.1M-10-150h.1"
+                stroke={fruit}
+                strokeWidth="26"
+                strokeLinecap="round"
+            />
+        </g>
+    );
+}
+
+function Palm({ x, y, size = 1, flip = false }: Spot & { flip?: boolean }) {
+    return (
+        <g transform={`translate(${x} ${y}) scale(${flip ? -size : size} ${size})`}>
+            <path d="M-14 0C-10-80 0-160 40-236l20 8C28-150 18-80 18 0Z" fill="#a87449" />
+            <path
+                d="M50-236c-60-40-120-20-140 30 50-20 90-20 140-30Zm0 0c-40-60-20-100 20-120 14 50 6 90-20 120Zm0 0c-60-10-90 40-80 96 30-40 56-66 80-96Zm0 0c60-40 120-20 140 30-50-20-90-20-140-30Zm0 0c50-6 80 44 70 100-26-40-48-68-70-100Z"
+                fill="#3f9d3a"
+            />
+            <path d="M40-222h.1M62-220h.1" stroke="#7a4a2b" strokeWidth="24" strokeLinecap="round" />
+        </g>
+    );
+}
+
 interface Spot {
     x: number;
     y: number;
@@ -194,6 +224,115 @@ const DRAWINGS: Record<PlaceName, { ground: ReactNode; props: ReactNode }> = {
                 <Pine x={1110} y={510} size={1.6} color="#5a4fa0" />
                 <Pine x={950} y={490} size={1} color="#6b60b3" />
                 <Pine x={560} y={490} size={0.7} color="#7a6fc2" />
+            </>
+        ),
+    },
+    kebun: {
+        ground: (
+            <>
+                <path d="M0 480c240-50 420-10 640 4s400 0 560-34v350H0Z" fill="#9bd46f" />
+                <path d="M0 650c260-40 500 24 740 0s320-20 460 0v150H0Z" fill="#b4e08a" />
+            </>
+        ),
+        props: (
+            <>
+                <Cloud x={520} y={120} size={1.1} />
+                <Cloud x={930} y={230} size={0.7} />
+                <path d="M0 500V410h1200v90h-26v-62H0v62Zm0-34h1200v14H0Z" fill="#fff" />
+                <path
+                    d="M40 392h22v110H40Zm160 0h22v110h-22Zm160 0h22v110h-22Zm160 0h22v110h-22Zm160 0h22v110h-22Zm160 0h22v110h-22Zm160 0h22v110h-22Zm160 0h22v110h-22Z"
+                    fill="#fff"
+                />
+                <FruitTree x={130} y={560} size={1.3} fruit="#e8402c" />
+                <FruitTree x={1080} y={550} size={1.2} fruit="#ff9416" />
+                <path
+                    d="M480 690h.1M720 720h.1M300 730h.1M900 700h.1"
+                    stroke="#fff"
+                    strokeWidth="18"
+                    strokeLinecap="round"
+                />
+            </>
+        ),
+    },
+    ladang: {
+        ground: (
+            <>
+                <path d="M0 480c200-30 420-16 620-6s400 6 580-14v340H0Z" fill="#c48a52" />
+                <path d="M0 650c240-26 480 14 720 0s340-14 480 0v150H0Z" fill="#d29c64" />
+            </>
+        ),
+        props: (
+            <>
+                <circle cx="210" cy="170" r="70" fill="#ffd043" />
+                <Cloud x={700} y={140} size={1.1} />
+                <path d="M0 480c140-120 320-130 470-20 160-120 420-130 730 6v20H0Z" fill="#9ccc58" />
+                <path d="M880 300h150v150H880Z" fill="#d94f3a" />
+                <path d="m860 308 95-86 95 86Z" fill="#8a2f22" />
+                <path d="M930 370h50v80h-50Z" fill="#fff" />
+                <path
+                    d="M0 560c300-24 800 24 1200 0M0 610c300-24 800 24 1200 0"
+                    stroke="#a8703f"
+                    strokeWidth="12"
+                    fill="none"
+                />
+                {[70, 230, 390, 810, 970, 1130].map((x) => (
+                    <path
+                        key={x}
+                        transform={`translate(${x} 570)`}
+                        d="M0 0c-8-34-26-46-44-50 0 26 16 46 44 50Zm0 0c-6-40-2-58 0-72 12 20 12 46 0 72Zm0 0c8-34 26-46 44-50 0 26-16 46-44 50Z"
+                        fill="#4f9e43"
+                    />
+                ))}
+            </>
+        ),
+    },
+    dapur: {
+        ground: (
+            <>
+                <path d="M0 470h1200v330H0Z" fill="#e8a15c" />
+                <path d="M0 470h1200v26H0Z" fill="#c97d3a" />
+            </>
+        ),
+        props: (
+            <>
+                <path
+                    d="M0 380h1200M100 290v180m100-180v180m100-180v180m100-180v180m100-180v180m100-180v180m100-180v180m100-180v180m100-180v180m100-180v180m100-180v180M0 290h1200"
+                    stroke="#fff"
+                    strokeWidth="8"
+                    opacity=".6"
+                />
+                <path d="M430 60h340v210H430Z" fill="#fff" />
+                <path d="M446 76h146v178H446Zm162 0h146v178H608Z" fill="#a9dff5" />
+                <path
+                    d="M410 40h380v34c-40 26-60 26-95 0-35 26-60 26-95 0-35 26-60 26-95 0-35 26-55 26-95 0Z"
+                    fill="#e8402c"
+                />
+                <path d="M60 180h260v18H60Zm820 0h260v18H880Z" fill="#8a5a3b" />
+                <path d="M90 118h50v62H90Zm66 20h44v42h-44Z" fill="#2f9e8f" />
+                <path d="M226 180c-24 0-34-40-10-40h50c24 0 14 40-10 40Z" fill="#fff" />
+                <path d="M910 180v-50h70v50Zm96 0c-10-34 0-60 22-60s32 26 22 60Z" fill="#7d4fc4" />
+                <path d="M1070 180v-34h46v34Z" fill="#ffc91f" />
+                <path d="M0 640h1200" stroke="#c97d3a" strokeWidth="8" />
+            </>
+        ),
+    },
+    pantai: {
+        ground: (
+            <>
+                <path d="M0 400h1200v220H0Z" fill="#4db9dc" />
+                <path d="M0 560c220-50 420 20 640 0s400-40 560-10v250H0Z" fill="#f6dc9c" />
+                <path d="M0 680c260-30 520 20 760 0s320-14 440 0v120H0Z" fill="#fbe8b8" />
+            </>
+        ),
+        props: (
+            <>
+                <circle cx="620" cy="170" r="74" fill="#ffd043" />
+                <Cloud x={300} y={130} size={1} />
+                <Cloud x={840} y={180} size={0.8} />
+                <path d="M700 400c30-50 90-50 120-14 26-26 70-20 86 14Z" fill="#6cb86a" />
+                <path d="M280 450h80m120 40h70m320-20h90" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+                <Palm x={120} y={600} size={1.25} />
+                <Palm x={1090} y={590} size={1.1} flip />
             </>
         ),
     },

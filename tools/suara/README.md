@@ -1,11 +1,14 @@
 # Merekam suara
 
-Jalankan ini setelah mengubah soal, petunjuk, atau stiker. Hanya teks baru yang direkam, dan rekaman yang tidak dipakai lagi dihapus.
+Jalankan ini setelah mengubah soal, petunjuk, atau stiker. Hanya kalimat baru yang direkam, dan rekaman yang tidak dipakai lagi dihapus.
 
-1. Pasang alatnya: `pip install sherpa-onnx soundfile numpy`
-2. Unduh `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` dari rilis `tts-models` di https://github.com/k2-fsa/sherpa-onnx/releases, lalu ekstrak.
-3. Dari folder proyek: `python tools/suara/rekam.py <folder hasil ekstrak>`
+Suaranya Maya dari Libra TTS, gaya `warm` dan tempo `slow`. Suara yang sama membaca bahasa Indonesia dan Inggris.
 
-Butuh Rust dan Node, karena daftar teks diambil langsung dari kode.
+1. Pasang alatnya: `git clone https://github.com/ekambrar100/Libra-TTS`, lalu `pip install "./Libra-TTS[onnx]" soundfile`
+2. Dari folder proyek: `python tools/suara/rekam.py`
+
+Model sekitar 1,7 GB diunduh dari Hugging Face saat pertama dijalankan. Butuh Rust dan Node, karena daftar kalimat diambil langsung dari kode.
+
+Teks Inggris diawali `en:` di kode, supaya dibaca dengan ucapan Inggris.
 
 Kalau suaranya diganti, pakai nama folder baru di `rekam.py` dan `speech.ts`. Dengan begitu tablet tidak memutar rekaman lama dari cache.

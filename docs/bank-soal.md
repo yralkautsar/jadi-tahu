@@ -1,6 +1,8 @@
-# Bank soal Matematika
+# Bank soal
 
 Satu contoh dari setiap template. Angka berganti setiap main. Lembar ini untuk diperiksa guru.
+
+# Matematika
 
 ## Menghitung
 
@@ -30,7 +32,7 @@ Satu contoh dari setiap template. Angka berganti setiap main. Lembar ini untuk d
 - Petunjuk: Mulai dari 10. Lanjutkan berhitung telur di luar kotak.
 
 **menghitung-3b** (tingkat 3)
-- Soal: Kakek butuh 16 jeruk. Di peti sudah ada 10. Tambah jeruk yang kurang.
+- Soal: Kakek butuh 16 jeruk. Di peti sudah ada 10. Masukkan jeruk yang kurang.
 - Jawaban: pindahkan 6 (tersedia 9)
 - Petunjuk: Sudah ada 10. Lanjutkan berhitung: 11, 12, sampai 16.
 
@@ -63,7 +65,7 @@ Satu contoh dari setiap template. Angka berganti setiap main. Lembar ini untuk d
 - Petunjuk: Pasangkan kelereng mereka. Hitung kelereng Rani yang tidak punya pasangan.
 
 **membandingkan-3b** (tingkat 3)
-- Soal: Ayu punya 9 donat. Budi baru punya 6. Tambah donat Budi supaya sama banyak.
+- Soal: Ayu punya 9 donat. Budi baru punya 6. Beri Budi donat supaya sama banyak.
 - Jawaban: pindahkan 3 (tersedia 6)
 - Petunjuk: Donat Budi harus menjadi 9, sama seperti donat Ayu.
 
@@ -86,7 +88,7 @@ Satu contoh dari setiap template. Angka berganti setiap main. Lembar ini untuk d
 - Petunjuk: Mulai dari 4. Lanjutkan berhitung bola biru satu per satu.
 
 **menambah-2b** (tingkat 2)
-- Soal: Ibu perlu 10 telur. Di mangkuk baru ada 7. Tambah telur yang kurang.
+- Soal: Ibu perlu 10 telur. Di mangkuk baru ada 7. Masukkan telur yang kurang.
 - Jawaban: pindahkan 3 (tersedia 6)
 - Petunjuk: Sudah ada 7. Terus tambah sampai 10.
 
@@ -166,3 +168,153 @@ Satu contoh dari setiap template. Angka berganti setiap main. Lembar ini untuk d
 - Jawaban: 4 bentuk yang cocok dari 7
 - Petunjuk: Hitung sisi setiap bentuk. Ambil yang sisinya ada 4.
 
+# Bahasa Inggris
+
+## Animals
+
+**animals-1a** (tingkat 1)
+- Soal: Dengarkan. Mana gambarnya?
+- Terdengar: duck
+- Jawaban: gambar duck (pilihan: gambar rabbit, gambar cat, gambar duck)
+- Petunjuk: Artinya bebek.
+
+**animals-1b** (tingkat 1)
+- Soal: Dengarkan. Kumpulkan semua hewan yang disebut.
+- Terdengar: cat
+- Jawaban: cat, cat (dari 5 gambar)
+- Petunjuk: Artinya kucing. Cari semua kucing.
+
+**animals-2a** (tingkat 2)
+- Soal: Dengarkan. Mana gambarnya?
+- Terdengar: elephant
+- Jawaban: gambar elephant (pilihan: gambar elephant, gambar penguin, gambar turtle)
+- Petunjuk: Artinya gajah.
+
+**animals-2b** (tingkat 2)
+- Soal: Ini kupu-kupu. Apa bahasa Inggrisnya?
+- Jawaban: butterfly (pilihan: butterfly, zebra, giraffe)
+- Petunjuk: Dengarkan setiap kartu. Cari yang artinya kupu-kupu.
+
+**animals-3a** (tingkat 3)
+- Soal: Dengarkan. Hewan apa yang terlihat?
+- Terdengar: I see a capybara.
+- Jawaban: gambar capybara (pilihan: gambar capybara, gambar bat, gambar owl)
+- Petunjuk: Artinya aku melihat kapibara.
+
+**animals-3b** (tingkat 3)
+- Soal: Ini gurita. Apa bahasa Inggrisnya?
+- Jawaban: octopus (pilihan: capybara, octopus, whale)
+- Petunjuk: Dengarkan setiap kartu. Cari yang artinya gurita.
+
+
+## Colors
+
+**colors-1a** (tingkat 1)
+- Soal: Dengarkan. Mana warnanya?
+- Terdengar: green
+- Jawaban: gambar green (pilihan: gambar red, gambar green, gambar blue)
+- Petunjuk: Artinya hijau.
+
+**colors-1b** (tingkat 1)
+- Soal: Dengarkan. Kumpulkan balon yang warnanya disebut.
+- Terdengar: red
+- Jawaban: red, red (dari 5 gambar)
+- Petunjuk: Artinya merah. Cari semua balon merah.
+
+**colors-2a** (tingkat 2)
+- Soal: Dengarkan. Mana warnanya?
+- Terdengar: orange
+- Jawaban: gambar orange (pilihan: gambar orange, gambar brown, gambar black)
+- Petunjuk: Artinya oranye.
+
+**colors-2b** (tingkat 2)
+- Soal: Warna balon ini putih. Apa bahasa Inggrisnya?
+- Jawaban: white (pilihan: white, pink, purple)
+- Petunjuk: Dengarkan setiap kartu. Cari yang artinya putih.
+
+**colors-3a** (tingkat 3)
+- Soal: Dengarkan. Mana gambarnya?
+- Terdengar: a green ball
+- Jawaban: gambar green ball (pilihan: gambar blue ball, gambar green ball, gambar green car)
+- Petunjuk: Artinya bola hijau.
+
+**colors-3b** (tingkat 3)
+- Soal: Ini bola kuning. Apa bahasa Inggrisnya?
+- Jawaban: a yellow ball (pilihan: a yellow hat, a yellow ball, a red ball)
+- Petunjuk: Dengarkan setiap kartu. Warna dan bendanya harus cocok.
+
+
+## Numbers
+
+**numbers-1a** (tingkat 1)
+- Soal: Dengarkan. Angka berapa itu?
+- Terdengar: four
+- Jawaban: 4 (pilihan: 1, 4, 5)
+- Petunjuk: Artinya 4.
+
+**numbers-1b** (tingkat 1)
+- Soal: Dengarkan angkanya. Taruh apel sebanyak itu di keranjang.
+- Terdengar: four
+- Jawaban: pindahkan 4 (tersedia 6)
+- Petunjuk: Artinya 4. Hitung apel di keranjang.
+
+**numbers-2a** (tingkat 2)
+- Soal: Dengarkan. Angka berapa itu?
+- Terdengar: six
+- Jawaban: 6 (pilihan: 6, 9, 10)
+- Petunjuk: Artinya 6.
+
+**numbers-2b** (tingkat 2)
+- Soal: Dengarkan angkanya. Taruh donat sebanyak itu di piring.
+- Terdengar: ten
+- Jawaban: pindahkan 10 (tersedia 12)
+- Petunjuk: Artinya 10. Hitung donat di piring.
+
+**numbers-3a** (tingkat 3)
+- Soal: Dengarkan. Mana gambarnya?
+- Terdengar: four apples
+- Jawaban: 4 apel (pilihan: 4 apel, 4 bebek, 5 apel)
+- Petunjuk: Artinya 4 apel.
+
+**numbers-3b** (tingkat 3)
+- Soal: Ada berapa? Pilih bahasa Inggrisnya.
+- Jawaban: six (pilihan: five, six, seven)
+- Petunjuk: Sentuh gambarnya satu per satu. Dengarkan hitungannya.
+
+
+## Describing Animals
+
+**describing-animals-1a** (tingkat 1)
+- Soal: Dengarkan. Mana gambarnya?
+- Terdengar: a big duck
+- Jawaban: gambar big duck (pilihan: gambar big cat, gambar small duck, gambar big duck)
+- Petunjuk: Artinya bebek besar.
+
+**describing-animals-1b** (tingkat 1)
+- Soal: Dengarkan. Kumpulkan semua hewan yang cocok.
+- Terdengar: big
+- Jawaban: a big cow, a big duck, a big cat (dari 6 gambar)
+- Petunjuk: Artinya besar. Cari semua hewan yang besar.
+
+**describing-animals-2a** (tingkat 2)
+- Soal: Dengarkan. Hewan mana yang cocok?
+- Terdengar: It has a trunk.
+- Jawaban: gambar elephant (pilihan: gambar elephant, gambar turtle, gambar bird)
+- Petunjuk: Artinya dia punya belalai.
+
+**describing-animals-2b** (tingkat 2)
+- Soal: Ini kelinci. Kalimat mana yang cocok?
+- Jawaban: It has long ears. (pilihan: It has long ears., It has stripes., It has a long neck.)
+- Petunjuk: Dengarkan setiap kartu. Ingat, kelinci punya telinga panjang.
+
+**describing-animals-3a** (tingkat 3)
+- Soal: Dengarkan teka-teki ini. Hewan apa dia?
+- Terdengar: It has wings. It has big eyes.
+- Jawaban: gambar owl (pilihan: gambar owl, gambar zebra, gambar giraffe)
+- Petunjuk: Artinya dia punya sayap dan mata besar.
+
+**describing-animals-3b** (tingkat 3)
+- Soal: Dengarkan. Kumpulkan semua hewan yang cocok.
+- Terdengar: It has four legs.
+- Jawaban: zebra, elephant, giraffe (dari 6 gambar)
+- Petunjuk: Artinya dia punya 4 kaki. Cari semua yang punya 4 kaki.

@@ -1,6 +1,6 @@
 # Jadi Tahu
 
-Latihan Matematika kelas 1 SD. Anak menyelesaikan babak berisi 6 soal dan membuka stiker hewan. Orang tua melihat laporannya.
+Latihan Matematika dan Bahasa Inggris kelas 1 SD. Anak menyelesaikan babak berisi 6 soal dan membuka stiker: hewan di Matematika, makanan di Bahasa Inggris. Orang tua melihat laporannya.
 
 ## Jalankan di VS Code
 

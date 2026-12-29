@@ -98,6 +98,7 @@ pub async fn show(
             lastLevel => *LEVELS.end(),
             isReplay => is_replay,
             total => QUESTIONS_PER_SESSION,
+            words => quiz::words(session.topic, session.level),
             progress,
         },
     ))

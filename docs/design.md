@@ -6,7 +6,7 @@ Token ada di `resources/css/app.css`. Jangan menulis warna baru di komponen, kec
 
 Dunia bergambar datar, dengan rasa ramai dan hangat seperti aplikasi anak Educa Studio. Tokoh, logo, dan gambar mereka tidak ditiru. Tidak ada gradasi, kilau, atau 3D.
 
-Setiap topik tinggal di satu tempat, dan setiap tempat berisi tiga hewan. Siluet hewan terlihat dulu, gambarnya terbuka setelah babak selesai.
+Setiap topik tinggal di satu tempat, dan setiap tempat berisi tiga stiker: hewan di Matematika, makanan di Bahasa Inggris. Siluetnya terlihat dulu, gambarnya terbuka setelah babak selesai.
 
 ## Tempat
 
@@ -17,9 +17,13 @@ Setiap topik tinggal di satu tempat, dan setiap tempat berisi tiga hewan. Siluet
 | Menambah | Hutan | `hutan` |
 | Mengurangi | Laut | `laut` |
 | Bentuk dan Pola | Hutan malam | `malam` |
+| Animals | Kebun buah | `kebun` |
+| Colors | Kebun sayur | `ladang` |
+| Numbers | Dapur | `dapur` |
+| Describing Animals | Pantai | `pantai` |
 
 - Gambarnya di `resources/js/components/Scene.tsx`. Versi `calm` hanya langit dan tanah, dipakai saat ada soal supaya anak fokus.
-- Hewan ditaruh di tempat yang cocok dengan hidupnya. Di Tiga pulau, penguin berdiri di es dan komodo di pasir.
+- Hewan dan makanan ditaruh di tempat yang cocok. Di Tiga pulau, penguin berdiri di es dan komodo di pasir.
 - Nama di atas gambar memakai utilitas `huruf-besar`. Teks lain duduk di kotak putih atau langsung di `tinta`.
 - Hanya babak berikutnya yang bergerak naik turun.
 

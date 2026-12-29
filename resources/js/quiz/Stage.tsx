@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
+import { PictureArt } from '@/components/things';
 import { ITEM_WORDS, ItemArt, ObjectArt, ShapeArt } from '@/components/art';
 import { sound } from '@/lib/sound';
+import { countAloud } from '@/lib/spoken';
 import { speak } from '@/lib/speech';
 import type { Cell, Group, Scene } from '@/types';
 
@@ -11,7 +13,7 @@ interface Counted {
 }
 
 /** The picture a question is about. Touching an object pins its count on it, so counting stays visible. */
-export function Stage({ scene }: { scene: Scene }) {
+export function Stage({ scene, inEnglish }: { scene: Scene; inEnglish: boolean }) {
     const [counted, setCounted] = useState<Counted[]>([]);
 
     if (scene.kind === 'none') {
@@ -26,14 +28,16 @@ export function Stage({ scene }: { scene: Scene }) {
         );
     }
 
-    if (scene.kind === 'shape' || scene.kind === 'object') {
+    if (scene.kind === 'shape' || scene.kind === 'object' || scene.kind === 'picture') {
         return (
             <Panel>
                 <div className="flex justify-center">
                     {scene.kind === 'shape' ? (
                         <ShapeArt shape={scene.shape} color={1} className="size-44 sm:size-52" />
-                    ) : (
+                    ) : scene.kind === 'object' ? (
                         <ObjectArt name={scene.name} className="size-44 sm:size-52" />
+                    ) : (
+                        <PictureArt picture={scene.picture} className="size-32 sm:size-40" />
                     )}
                 </div>
             </Panel>
@@ -48,7 +52,7 @@ export function Stage({ scene }: { scene: Scene }) {
         sound.tap();
 
         if (already < 0) {
-            speak(String(total(next)));
+            speak(countAloud(total(next), inEnglish));
         }
     }
 

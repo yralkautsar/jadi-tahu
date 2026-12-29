@@ -1,7 +1,8 @@
-import { AnimalArt } from '@/components/animals';
-import type { AnimalName } from '@/lib/stickers';
+import { ANIMALS } from '@/components/animals';
+import { FOODS } from '@/components/foods';
+import type { StickerPicture } from '@/lib/stickers';
 
-/** `secret` hides everything but the outline, so a child can guess the animal. `locked` is the same, paler. */
+/** `secret` hides everything but the outline, so a child can guess what it is. `locked` is the same, paler. */
 export type StickerLook = 'open' | 'secret' | 'locked';
 
 const FILTERS: Record<StickerLook, string> = {
@@ -10,18 +11,22 @@ const FILTERS: Record<StickerLook, string> = {
     locked: 'brightness-0 invert-70',
 };
 
+const PICTURES = { ...ANIMALS, ...FOODS };
+
 export function StickerArt({
-    animal,
+    picture,
     look = 'open',
     className = '',
 }: {
-    animal: AnimalName;
+    picture: StickerPicture;
     look?: StickerLook;
     className?: string;
 }) {
     return (
         <span className={`stiker block ${className}`}>
-            <AnimalArt animal={animal} className={`size-full ${FILTERS[look]}`} />
+            <svg viewBox="-4 -4 128 128" aria-hidden="true" className={`size-full ${FILTERS[look]}`}>
+                {PICTURES[picture]}
+            </svg>
         </span>
     );
 }

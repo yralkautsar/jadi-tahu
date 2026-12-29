@@ -4,6 +4,12 @@ use laravel::db;
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Subject {
+    Matematika,
+    BahasaInggris,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "kebab-case")]
 pub enum Topic {
@@ -12,16 +18,37 @@ pub enum Topic {
     Menambah,
     Mengurangi,
     BentukPola,
+    Animals,
+    Colors,
+    Numbers,
+    DescribingAnimals,
 }
 
 impl Topic {
-    pub const ALL: [Topic; 5] = [
+    pub const ALL: [Topic; 9] = [
         Topic::Menghitung,
         Topic::Membandingkan,
         Topic::Menambah,
         Topic::Mengurangi,
         Topic::BentukPola,
+        Topic::Animals,
+        Topic::Colors,
+        Topic::Numbers,
+        Topic::DescribingAnimals,
     ];
+
+    pub fn subject(self) -> Subject {
+        match self {
+            Topic::Menghitung
+            | Topic::Membandingkan
+            | Topic::Menambah
+            | Topic::Mengurangi
+            | Topic::BentukPola => Subject::Matematika,
+            Topic::Animals | Topic::Colors | Topic::Numbers | Topic::DescribingAnimals => {
+                Subject::BahasaInggris
+            }
+        }
+    }
 
     pub fn slug(self) -> &'static str {
         match self {
@@ -30,6 +57,10 @@ impl Topic {
             Topic::Menambah => "menambah",
             Topic::Mengurangi => "mengurangi",
             Topic::BentukPola => "bentuk-pola",
+            Topic::Animals => "animals",
+            Topic::Colors => "colors",
+            Topic::Numbers => "numbers",
+            Topic::DescribingAnimals => "describing-animals",
         }
     }
 
@@ -40,6 +71,10 @@ impl Topic {
             Topic::Menambah => "Menambah",
             Topic::Mengurangi => "Mengurangi",
             Topic::BentukPola => "Bentuk dan Pola",
+            Topic::Animals => "Animals",
+            Topic::Colors => "Colors",
+            Topic::Numbers => "Numbers",
+            Topic::DescribingAnimals => "Describing Animals",
         }
     }
 }
@@ -94,6 +129,57 @@ impl Shape {
     }
 }
 
+/// Everything the English questions can show.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Thing {
+    Cat,
+    Dog,
+    Fish,
+    Duck,
+    Rabbit,
+    Cow,
+    Bird,
+    Elephant,
+    Giraffe,
+    Zebra,
+    Penguin,
+    Turtle,
+    Butterfly,
+    Owl,
+    Bat,
+    Whale,
+    Octopus,
+    Capybara,
+    Paint,
+    Balloon,
+    Ball,
+    Car,
+    Hat,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Paint {
+    Red,
+    Blue,
+    Yellow,
+    Green,
+    Orange,
+    Purple,
+    Pink,
+    Brown,
+    Black,
+    White,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Picture {
+    pub thing: Thing,
+    pub paint: Option<Paint>,
+    pub small: bool,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Group {
     pub item: Item,
@@ -137,6 +223,9 @@ pub enum Scene {
     Object {
         name: String,
     },
+    Picture {
+        picture: Picture,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -161,6 +250,22 @@ pub enum Card {
         color: usize,
         label: Option<String>,
     },
+    /// `word` is its English name, shown once the child has found it.
+    Picture {
+        picture: Picture,
+        word: String,
+    },
+    /// English text the child can listen to before choosing it.
+    Word {
+        text: String,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Picked {
+    pub picture: Picture,
+    pub word: String,
+    pub belongs: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -192,6 +297,11 @@ pub enum Interaction {
         tokens: Vec<Token>,
         into: String,
     },
+    /// Move every picture that fits what was heard.
+    Gather {
+        pictures: Vec<Picked>,
+        into: String,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, db::Json)]
@@ -199,6 +309,10 @@ pub struct Question {
     pub template: String,
     pub prompt: String,
     pub hint: String,
+    /// English text read aloud after the prompt.
+    // Questions saved before Bahasa Inggris do not have it.
+    #[serde(default)]
+    pub listen: Option<String>,
     pub scene: Scene,
     pub interaction: Interaction,
 }
@@ -211,6 +325,24 @@ pub enum Answer {
 }
 
 impl Question {
+    /// Every English text this question can say aloud.
+    pub fn english(&self) -> Vec<String> {
+        let mut texts: Vec<String> = self.listen.iter().cloned().collect();
+
+        match &self.interaction {
+            Interaction::Choice { cards, .. } => texts.extend(cards.iter().filter_map(|card| match card {
+                Card::Word { text } => Some(text.clone()),
+                _ => None,
+            })),
+            Interaction::Gather { pictures, .. } => {
+                texts.extend(pictures.iter().map(|picture| picture.word.clone()));
+            }
+            _ => {}
+        }
+
+        texts
+    }
+
     pub fn is_correct(&self, answer: &Answer) -> bool {
         match (&self.interaction, answer) {
             (Interaction::Choice { correct, .. }, Answer::Choice(choice)) => choice == correct,
@@ -221,15 +353,22 @@ impl Question {
                 Answer::Placed(placed),
             ) => is_set_below(placed, *supply) && have + placed.len() == *target,
             (Interaction::Sort { tokens, .. }, Answer::Placed(placed)) => {
-                is_set_below(placed, tokens.len())
-                    && tokens
-                        .iter()
-                        .enumerate()
-                        .all(|(index, token)| token.belongs == placed.contains(&index))
+                is_exactly(placed, tokens.iter().map(|token| token.belongs))
+            }
+            (Interaction::Gather { pictures, .. }, Answer::Placed(placed)) => {
+                is_exactly(placed, pictures.iter().map(|picture| picture.belongs))
             }
             _ => false,
         }
     }
+}
+
+/// The child moved everything that belongs and nothing else.
+fn is_exactly(placed: &[usize], belongs: impl ExactSizeIterator<Item = bool>) -> bool {
+    is_set_below(placed, belongs.len())
+        && belongs
+            .enumerate()
+            .all(|(index, belongs)| belongs == placed.contains(&index))
 }
 
 fn is_set_below(placed: &[usize], limit: usize) -> bool {

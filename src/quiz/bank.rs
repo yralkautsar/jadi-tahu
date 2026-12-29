@@ -1,6 +1,7 @@
 use fastrand::Rng;
 
-use super::question::{Card, Cell, Group, Interaction, Item, Question, Scene, Shape, Token, Topic};
+use super::english;
+use super::question::{Card, Cell, Group, Interaction, Item, Question, Scene, Shape, Subject, Token, Topic};
 
 pub const TEMPLATES_PER_LEVEL: usize = 2;
 
@@ -28,7 +29,27 @@ pub fn next_question(topic: Topic, level: i16, asked: &[Question], rng: &mut Rng
 }
 
 pub fn generate(topic: Topic, level: i16, variant: usize, rng: &mut Rng) -> Question {
-    let (prompt, hint, scene, interaction) = match (topic, level, variant) {
+    let (prompt, hint, scene, interaction, listen) = match topic.subject() {
+        Subject::Matematika => {
+            let (prompt, hint, scene, interaction) = mathematics(topic, level, variant, rng);
+
+            (prompt, hint, scene, interaction, None)
+        }
+        Subject::BahasaInggris => english::generate(topic, level, variant, rng),
+    };
+
+    Question {
+        template: template_id(topic, level, variant),
+        prompt,
+        hint,
+        listen,
+        scene,
+        interaction,
+    }
+}
+
+fn mathematics(topic: Topic, level: i16, variant: usize, rng: &mut Rng) -> Parts {
+    match (topic, level, variant) {
         (Topic::Menghitung, 1, 0) => count_few(rng),
         (Topic::Menghitung, 1, _) => fetch_few(rng),
         (Topic::Menghitung, 2, 0) => count_many(rng),
@@ -57,22 +78,18 @@ pub fn generate(topic: Topic, level: i16, variant: usize, rng: &mut Rng) -> Ques
         (Topic::BentukPola, 1, _) => collect_triangles(rng),
         (Topic::BentukPola, 2, 0) => next_in_pattern(rng),
         (Topic::BentukPola, 2, _) => count_sides(rng),
-        (Topic::BentukPola, _, 0) => missing_number(rng),
-        (Topic::BentukPola, _, _) => collect_four_sides(rng),
-    };
-
-    Question {
-        template: template_id(topic, level, variant),
-        prompt,
-        hint,
-        scene,
-        interaction,
+        (_, _, 0) => missing_number(rng),
+        (_, _, _) => collect_four_sides(rng),
     }
 }
 
 /// The same story about the same picture is a repeat, even with other wrong cards beside the answer.
-/// Without a picture, the cards are the question.
+/// Without a picture, the cards are the question. What is heard counts more than either.
 fn is_repeat(seen: &Question, question: &Question) -> bool {
+    if question.listen.is_some() {
+        return seen.prompt == question.prompt && seen.listen == question.listen;
+    }
+
     seen.prompt == question.prompt
         && seen.scene == question.scene
         && (question.scene != Scene::None || seen.interaction == question.interaction)
@@ -140,11 +157,11 @@ fn count_past_ten(rng: &mut Rng) -> Parts {
 }
 
 fn fetch_past_ten(rng: &mut Rng) -> Parts {
-    let extra = rng.usize(2..=6);
+    let extra = rng.usize(3..=6);
     let n = 10 + extra;
 
     (
-        format!("Kakek butuh {n} jeruk. Di peti sudah ada 10. Tambah jeruk yang kurang."),
+        format!("Kakek butuh {n} jeruk. Di peti sudah ada 10. Masukkan jeruk yang kurang."),
         format!("Sudah ada 10. Lanjutkan berhitung: 11, 12, sampai {n}."),
         Scene::None,
         fill(Item::Jeruk, 10, extra + 3, n, "Meja", "Peti"),
@@ -235,7 +252,7 @@ fn make_equal(rng: &mut Rng) -> Parts {
     let ayu = budi + gap;
 
     (
-        format!("Ayu punya {ayu} donat. Budi baru punya {budi}. Tambah donat Budi supaya sama banyak."),
+        format!("Ayu punya {ayu} donat. Budi baru punya {budi}. Beri Budi donat supaya sama banyak."),
         format!("Donat Budi harus menjadi {ayu}, sama seperti donat Ayu."),
         groups([labeled(Item::Donat, ayu, "Piring Ayu")]),
         fill(Item::Donat, budi, gap + 3, ayu, "Nampan", "Piring Budi"),
@@ -290,7 +307,7 @@ fn what_is_missing(rng: &mut Rng) -> Parts {
     let have = rng.usize(need - 4..=need - 2);
 
     (
-        format!("Ibu perlu {need} telur. Di mangkuk baru ada {have}. Tambah telur yang kurang."),
+        format!("Ibu perlu {need} telur. Di mangkuk baru ada {have}. Masukkan telur yang kurang."),
         format!("Sudah ada {have}. Terus tambah sampai {need}."),
         Scene::None,
         fill(Item::Telur, have, need - have + 3, need, "Kulkas", "Mangkuk"),

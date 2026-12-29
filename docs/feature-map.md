@@ -9,13 +9,15 @@ flowchart TD
   anak -->|Ya| pilih[Siapa yang main?]
   anak -->|Tidak| babak[Pilih babak]
   pilih --> babak
-  babak --> soal[Soal]
+  babak --> inggris{Bahasa Inggris?}
+  inggris -->|Ya| kenalan[Kenalan dengan katanya] --> soal[Soal]
+  inggris -->|Tidak| soal
   soal --> cek{Benar?}
   cek -->|Belum| petunjuk[Petunjuk] --> soal
   cek -->|Ya| simpan[Simpan jawaban]
   simpan --> enam{Soal ke-6?}
   enam -->|Belum| soal
-  enam -->|Ya| stiker[Buka stiker hewan] --> babak
+  enam -->|Ya| stiker[Buka stiker] --> babak
   babak --> pin[PIN orang tua] --> laporan[Laporan dan pengaturan]
   babak --> album[Album stiker] --> babak
   laporan --> anak

@@ -2,16 +2,19 @@ import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
 import { COLOR_WORDS, ITEM_WORDS, ItemArt, SHAPE_WORDS, ShapeArt } from '@/components/art';
+import { PictureArt } from '@/components/things';
 import { GoButton } from '@/components/controls';
 import { sound } from '@/lib/sound';
+import { countAloud, english } from '@/lib/spoken';
 import { speak } from '@/lib/speech';
 import { TenBox } from '@/quiz/Stage';
-import type { Fill, Sort } from '@/types';
+import type { Fill, Gather, Sort } from '@/types';
 
 type Zone = 'tray' | 'container';
 
 interface Props {
-    interaction: Fill | Sort;
+    interaction: Fill | Sort | Gather;
+    inEnglish: boolean;
     mistakes: number;
     solved: boolean;
     onAnswer: (placed: number[]) => void;
@@ -20,12 +23,16 @@ interface Props {
 const SHAPE_SIZES = ['size-12', 'size-15', 'size-18'];
 
 /** Drag things between two places. A tap, or Enter on the keyboard, moves them too. */
-export function TrayAnswer({ interaction, mistakes, solved, onAnswer }: Props) {
+export function TrayAnswer({ interaction, inEnglish, mistakes, solved, onAnswer }: Props) {
     const [placed, setPlaced] = useState<number[]>([]);
     const root = useRef<HTMLDivElement>(null);
 
     const isFill = interaction.kind === 'fill';
-    const amount = isFill ? interaction.supply : interaction.tokens.length;
+    const amount = isFill
+        ? interaction.supply
+        : interaction.kind === 'sort'
+          ? interaction.tokens.length
+          : interaction.pictures.length;
     const have = isFill ? interaction.have : 0;
     const waiting = Array.from({ length: amount }, (_, index) => index).filter((index) => !placed.includes(index));
 
@@ -40,7 +47,9 @@ export function TrayAnswer({ interaction, mistakes, solved, onAnswer }: Props) {
         sound.tap();
 
         if (isFill && to === 'container') {
-            speak(String(have + next.length));
+            speak(countAloud(have + next.length, inEnglish));
+        } else if (interaction.kind === 'gather') {
+            speak(english(interaction.pictures[index]!.word));
         }
 
         if (byKeyboard) {
@@ -49,30 +58,11 @@ export function TrayAnswer({ interaction, mistakes, solved, onAnswer }: Props) {
     }
 
     function token(index: number, zone: Zone) {
-        const shape = isFill ? null : interaction.tokens[index];
+        const { label, art } = thing(interaction, index);
 
         return (
-            <Movable
-                key={index}
-                index={index}
-                zone={zone}
-                disabled={solved}
-                label={
-                    shape
-                        ? `${SHAPE_WORDS[shape.shape]} ${COLOR_WORDS[shape.color]}`
-                        : ITEM_WORDS[(interaction as Fill).item]
-                }
-                onMove={move}
-            >
-                {shape ? (
-                    <span className="flex size-18 items-center justify-center">
-                        <span style={{ rotate: `${shape.turn}deg` }}>
-                            <ShapeArt shape={shape.shape} color={shape.color} className={SHAPE_SIZES[shape.size]} />
-                        </span>
-                    </span>
-                ) : (
-                    <ItemArt item={(interaction as Fill).item} className="size-13 sm:size-16" />
-                )}
+            <Movable key={index} index={index} zone={zone} disabled={solved} label={label} onMove={move}>
+                {art}
             </Movable>
         );
     }
@@ -102,6 +92,34 @@ export function TrayAnswer({ interaction, mistakes, solved, onAnswer }: Props) {
             )}
         </div>
     );
+}
+
+function thing(interaction: Fill | Sort | Gather, index: number): { label: string; art: ReactNode } {
+    if (interaction.kind === 'fill') {
+        return {
+            label: ITEM_WORDS[interaction.item],
+            art: <ItemArt item={interaction.item} className="size-13 sm:size-16" />,
+        };
+    }
+
+    if (interaction.kind === 'gather') {
+        const { picture, word } = interaction.pictures[index]!;
+
+        return { label: word, art: <PictureArt picture={picture} className="size-20 sm:size-24" /> };
+    }
+
+    const { shape, color, size, turn } = interaction.tokens[index]!;
+
+    return {
+        label: `${SHAPE_WORDS[shape]} ${COLOR_WORDS[color]}`,
+        art: (
+            <span className="flex size-18 items-center justify-center">
+                <span style={{ rotate: `${turn}deg` }}>
+                    <ShapeArt shape={shape} color={color} className={SHAPE_SIZES[size]} />
+                </span>
+            </span>
+        ),
+    };
 }
 
 function Already({ item, count }: { item: Fill['item']; count: number }) {

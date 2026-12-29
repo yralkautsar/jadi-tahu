@@ -2,18 +2,20 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { BIG_BUTTON, Cross, GO, GoButton, PLAIN, ROUND_BUTTON, SpeakButton } from '@/components/controls';
+import { Meet } from '@/components/Meet';
 import { Scene } from '@/components/Scene';
 import { type Mood, SiTahu } from '@/components/SiTahu';
 import { StickerArt } from '@/components/StickerArt';
 import { type Answer, isCorrect, useAnswerQueue } from '@/lib/answers';
 import { sound } from '@/lib/sound';
-import { NEW_STICKER, NOT_YET } from '@/lib/spoken';
+import { PLACES } from '@/lib/places';
+import { english, guessSticker, NOT_YET, questionTexts, stickerTexts } from '@/lib/spoken';
 import { speak, stopSpeaking } from '@/lib/speech';
 import { stickerFor } from '@/lib/stickers';
 import { ChoiceAnswer } from '@/quiz/ChoiceAnswer';
 import { Stage } from '@/quiz/Stage';
 import { TrayAnswer } from '@/quiz/TrayAnswer';
-import type { Child, Progress, TopicSlug } from '@/types';
+import type { Child, Progress, Question, TopicSlug, Word } from '@/types';
 
 interface Props {
     child: Child;
@@ -24,6 +26,8 @@ interface Props {
     lastLevel: number;
     isReplay: boolean;
     total: number;
+    /** What the round is about. Only English rounds have words. */
+    words: Word[];
     progress: Progress;
 }
 
@@ -35,10 +39,11 @@ export default function Quiz(props: Props) {
 }
 
 function Round(props: Props) {
-    const { child, id, topic, title, level, total, progress } = props;
+    const { child, id, topic, title, level, total, words, progress } = props;
     const [saved, setSaved] = useState(progress);
     const [before, setBefore] = useState(progress.answered);
     const [current, setCurrent] = useState(progress.question);
+    const [hasMet, setHasMet] = useState(words.length === 0 || progress.answered > 0);
     const [solved, setSolved] = useState(false);
     const [mistakes, setMistakes] = useState<Answer[]>([]);
     const startedAt = useRef(0);
@@ -50,18 +55,19 @@ function Round(props: Props) {
 
     const question = current?.content;
     const isSaved = saved.question?.id !== current?.id;
+    const inEnglish = PLACES[topic].subject === 'bahasa-inggris';
     const filled = before + (solved ? 1 : 0);
 
     useEffect(() => {
         startedAt.current = Date.now();
 
-        if (question) {
-            speak(question.prompt);
+        if (question && hasMet) {
+            speak(...questionTexts(question));
             heading.current?.focus({ preventScroll: true });
         }
 
         return stopSpeaking;
-    }, [question]);
+    }, [question, hasMet]);
 
     useEffect(() => {
         if (solved && isSaved) {
@@ -80,10 +86,16 @@ function Round(props: Props) {
         if (right) {
             setSolved(true);
             sound.right();
+
+            const words = rightWords(current.content);
+
+            if (words) {
+                speak(english(words));
+            }
         } else {
             setMistakes([...mistakes, given]);
             sound.wrong();
-            speak(NOT_YET, current.content.hint);
+            speak(NOT_YET, current.content.hint, ...questionTexts(current.content).slice(1));
         }
     }
 
@@ -114,10 +126,12 @@ function Round(props: Props) {
             </header>
 
             <main className="mx-auto flex w-full max-w-5xl grow flex-col px-4 pt-5 pb-8 sm:px-6">
-                {question && current ? (
+                {!hasMet && question ? (
+                    <Meet words={words} onStart={() => setHasMet(true)} />
+                ) : question && current ? (
                     <div key={current.id} className="flex grow flex-col gap-6">
                         <div className="flex items-center gap-4">
-                            <SpeakButton text={question.prompt} />
+                            <SpeakButton text={questionTexts(question)} />
                             <h1
                                 ref={heading}
                                 tabIndex={-1}
@@ -127,7 +141,8 @@ function Round(props: Props) {
                             </h1>
                         </div>
 
-                        <Stage scene={question.scene} />
+                        {question.listen && <Listen text={question.listen} />}
+                        <Stage scene={question.scene} inEnglish={inEnglish} />
 
                         {question.interaction.kind === 'choice' ? (
                             <ChoiceAnswer
@@ -139,6 +154,7 @@ function Round(props: Props) {
                         ) : (
                             <TrayAnswer
                                 interaction={question.interaction}
+                                inEnglish={inEnglish}
                                 mistakes={mistakes.length}
                                 solved={solved}
                                 onAnswer={(placed) => answer({ placed })}
@@ -185,6 +201,28 @@ function Round(props: Props) {
                     <Finished {...props} />
                 )}
             </main>
+        </div>
+    );
+}
+
+/** What to say when a question in English is solved, so the picture and the word meet once more. */
+function rightWords({ listen, interaction }: Question): string | null {
+    if (listen) {
+        return listen;
+    }
+
+    const card = interaction.kind === 'choice' ? interaction.cards[interaction.correct] : undefined;
+
+    return card?.kind === 'word' ? card.text : null;
+}
+
+function Listen({ text }: { text: string }) {
+    return (
+        <div className="mx-auto flex max-w-full items-center gap-4 rounded-full bg-white py-2 pr-7 pl-2">
+            <SpeakButton text={english(text)} />
+            <p lang="en" className="font-display text-3xl leading-tight font-extrabold sm:text-5xl">
+                {text}
+            </p>
         </div>
     );
 }
@@ -239,12 +277,14 @@ function Finished({ child, topic, level, lastLevel, isReplay }: Props) {
     const [open, setOpen] = useState(isReplay);
     const [starting, setStarting] = useState(false);
     const heading = useRef<HTMLHeadingElement>(null);
-    const { animal, name, fact } = stickerFor(topic, level);
+    const sticker = stickerFor(topic, level);
+    const { picture, name, meaning, fact } = sticker;
+    const guess = guessSticker(sticker);
 
     useEffect(() => {
         heading.current?.focus({ preventScroll: true });
-        speak(open ? `${name}. ${fact}` : NEW_STICKER);
-    }, [open, name, fact]);
+        speak(...(open ? stickerTexts(sticker) : [guess]));
+    }, [open, sticker, guess]);
 
     if (!open) {
         return (
@@ -252,8 +292,8 @@ function Finished({ child, topic, level, lastLevel, isReplay }: Props) {
                 <h1 ref={heading} tabIndex={-1} className="huruf-besar text-4xl outline-none sm:text-7xl">
                     Kamu dapat stiker!
                 </h1>
-                <p className="text-2xl">Hewan apa ini?</p>
-                <StickerArt animal={animal} look="secret" className="size-56 animate-muncul sm:size-72" />
+                <p className="text-2xl">{guess.slice(guess.indexOf('!') + 2)}</p>
+                <StickerArt picture={picture} look="secret" className="size-56 animate-muncul sm:size-72" />
                 <GoButton
                     onClick={() => {
                         sound.reveal();
@@ -270,12 +310,12 @@ function Finished({ child, topic, level, lastLevel, isReplay }: Props) {
         <div className="flex grow flex-col items-center justify-center gap-6">
             <div className="grid w-full items-center gap-6 rounded-kartu bg-white p-5 sm:grid-cols-[2fr_3fr] sm:gap-8 sm:p-8">
                 <StickerArt
-                    animal={animal}
+                    picture={picture}
                     className="mx-auto aspect-square w-full max-w-48 animate-muncul [--tepi-stiker:5px] sm:max-w-none"
                 />
                 <div>
                     <div className="flex items-center gap-4">
-                        <SpeakButton text={`${name}. ${fact}`} />
+                        <SpeakButton text={stickerTexts(sticker)} />
                         <h1
                             ref={heading}
                             tabIndex={-1}
@@ -284,6 +324,9 @@ function Finished({ child, topic, level, lastLevel, isReplay }: Props) {
                             {name}
                         </h1>
                     </div>
+                    {meaning && (
+                        <p className="mt-3 font-display text-2xl leading-none font-bold sm:text-3xl">{meaning}</p>
+                    )}
                     <p className="mt-4 text-xl leading-snug sm:text-2xl">{fact}</p>
                     <div className="mt-6 flex items-center gap-3">
                         <SiTahu mood="senang" className="w-16 shrink-0 sm:w-20" />

@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { BIG_BUTTON, CloseButton, GO, SpeakButton } from '@/components/controls';
 import { SiTahu } from '@/components/SiTahu';
 import { StickerArt } from '@/components/StickerArt';
-import { describeTask } from '@/lib/spoken';
+import { describeTask, stickerTexts } from '@/lib/spoken';
 import { speak, stopSpeaking } from '@/lib/speech';
-import { PLACES } from '@/lib/places';
+import { PLACES, SUBJECTS, type SubjectSlug } from '@/lib/places';
 import { type Sticker, stickerFor } from '@/lib/stickers';
 import type { Child, TopicSlug } from '@/types';
 
@@ -42,34 +42,48 @@ export default function Stickers({ child, slots }: { child: Child; slots: Slot[]
                         : `${earned} dari ${slots.length} stiker sudah terbuka. Sentuh stikernya untuk cari tahu.`}
                 </p>
 
-                <div className="mt-5 grid gap-3 sm:gap-4 lg:grid-cols-5">
-                    {topics.map((topic) => (
-                        <section
-                            key={topic}
-                            aria-label={PLACES[topic].name}
-                            className="rounded-kartu p-3"
-                            style={{ background: PLACES[topic].sky }}
-                        >
-                            <h2 className="font-display text-xl leading-none font-bold lg:text-center">
-                                {PLACES[topic].name}
-                            </h2>
-                            <p className="mt-1 leading-tight lg:text-center">
-                                {slots.find((slot) => slot.topic === topic)?.title}
-                            </p>
-                            <ul className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-1">
-                                {slots
-                                    .filter((slot) => slot.topic === topic)
-                                    .map((slot) => (
-                                        <Slot key={slot.level} slot={slot} onOpen={setOpen} />
-                                    ))}
-                            </ul>
-                        </section>
-                    ))}
-                </div>
+                {(Object.keys(SUBJECTS) as SubjectSlug[]).map((subject) => (
+                    <section key={subject} aria-labelledby={subject} className="mt-7">
+                        <h2 id={subject} className="font-display text-2xl leading-none font-extrabold sm:text-3xl">
+                            {SUBJECTS[subject].title}, stiker {SUBJECTS[subject].stickers}
+                        </h2>
+                        <div className={`mt-3 grid gap-3 sm:gap-4 ${COLUMNS[subject]}`}>
+                            {topics
+                                .filter((topic) => PLACES[topic].subject === subject)
+                                .map((topic) => (
+                                    <Page
+                                        key={topic}
+                                        topic={topic}
+                                        slots={slots.filter((slot) => slot.topic === topic)}
+                                        onOpen={setOpen}
+                                    />
+                                ))}
+                        </div>
+                    </section>
+                ))}
             </main>
 
-            {open && <Detail key={open.animal} sticker={open} onClose={() => setOpen(null)} />}
+            {open && <Detail key={open.picture} sticker={open} onClose={() => setOpen(null)} />}
         </div>
+    );
+}
+
+/** One column per topic. */
+const COLUMNS: Record<SubjectSlug, string> = { matematika: 'lg:grid-cols-5', 'bahasa-inggris': 'lg:grid-cols-4' };
+
+function Page({ topic, slots, onOpen }: { topic: TopicSlug; slots: Slot[]; onOpen: (sticker: Sticker) => void }) {
+    const { name, sky } = PLACES[topic];
+
+    return (
+        <section aria-label={name} className="rounded-kartu p-3" style={{ background: sky }}>
+            <h3 className="font-display text-xl leading-none font-bold lg:text-center">{name}</h3>
+            <p className="mt-1 leading-tight lg:text-center">{slots[0]?.title}</p>
+            <ul className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-1">
+                {slots.map((slot) => (
+                    <Slot key={slot.level} slot={slot} onOpen={onOpen} />
+                ))}
+            </ul>
+        </section>
     );
 }
 
@@ -79,7 +93,7 @@ function Slot({ slot: { topic, level, earned }, onOpen }: { slot: Slot; onOpen: 
     if (!earned) {
         return (
             <li className="flex flex-col items-center p-1 text-center">
-                <StickerArt animal={sticker.animal} look="locked" className="aspect-square w-full max-w-28" />
+                <StickerArt picture={sticker.picture} look="locked" className="aspect-square w-full max-w-28" />
                 <span className="mt-1 text-base leading-tight">Babak {level}</span>
             </li>
         );
@@ -92,23 +106,25 @@ function Slot({ slot: { topic, level, earned }, onOpen }: { slot: Slot; onOpen: 
                 onClick={() => onOpen(sticker)}
                 className="flex w-full flex-col items-center p-1 transition-transform active:scale-95"
             >
-                <StickerArt animal={sticker.animal} className="aspect-square w-full max-w-32" />
+                <StickerArt picture={sticker.picture} className="aspect-square w-full max-w-32" />
                 <span className="mt-1 font-display text-lg leading-tight font-bold sm:text-xl">{sticker.name}</span>
+                {sticker.meaning && <span className="leading-tight">{sticker.meaning}</span>}
             </button>
         </li>
     );
 }
 
-function Detail({ sticker: { animal, name, fact }, onClose }: { sticker: Sticker; onClose: () => void }) {
+function Detail({ sticker, onClose }: { sticker: Sticker; onClose: () => void }) {
+    const { picture, name, meaning, fact } = sticker;
     const dialog = useRef<HTMLDialogElement>(null);
-    const task = describeTask(name);
+    const task = describeTask(sticker);
 
     useEffect(() => {
         dialog.current?.showModal();
-        speak(`${name}. ${fact}`);
+        speak(...stickerTexts(sticker));
 
         return stopSpeaking;
-    }, [name, fact]);
+    }, [sticker]);
 
     return (
         <dialog
@@ -124,14 +140,15 @@ function Detail({ sticker: { animal, name, fact }, onClose }: { sticker: Sticker
             />
             <div className="grid items-center gap-5 sm:grid-cols-[2fr_3fr] sm:gap-8">
                 <StickerArt
-                    animal={animal}
+                    picture={picture}
                     className="mx-auto aspect-square w-full max-w-44 animate-muncul [--tepi-stiker:5px] sm:max-w-none"
                 />
                 <div>
                     <div className="flex items-center gap-4">
-                        <SpeakButton text={`${name}. ${fact}`} />
+                        <SpeakButton text={stickerTexts(sticker)} />
                         <h2 className="font-display text-4xl leading-none font-extrabold sm:text-5xl">{name}</h2>
                     </div>
+                    {meaning && <p className="mt-3 font-display text-2xl leading-none font-bold">{meaning}</p>}
                     <p className="mt-4 text-xl leading-snug sm:text-2xl">{fact}</p>
                 </div>
             </div>

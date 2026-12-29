@@ -1,6 +1,6 @@
 use app::quiz::{
-    Answer, Card, Cell, Group, Interaction, LEVELS, Question, Scene, TEMPLATES_PER_LEVEL, Topic, generate,
-    next_question,
+    Answer, Card, Cell, Group, Interaction, LEVELS, Question, Scene, Subject, TEMPLATES_PER_LEVEL, Topic,
+    generate, next_question, words,
 };
 use fastrand::Rng;
 
@@ -46,13 +46,13 @@ fn visible(groups: &[Group]) -> usize {
 }
 
 #[test]
-fn there_are_thirty_templates() {
+fn there_are_two_templates_per_round() {
     let mut templates = std::collections::HashSet::new();
     every_question(|question| {
         templates.insert(question.template.clone());
     });
 
-    assert_eq!(templates.len(), 30);
+    assert_eq!(templates.len(), 54);
 }
 
 #[test]
@@ -93,6 +93,16 @@ fn every_tray_can_be_solved_and_can_be_overfilled() {
             assert!(question.is_correct(&Answer::Placed(right.clone())));
             assert!(!question.is_correct(&Answer::Placed(right[1..].to_vec())));
             assert!(!question.is_correct(&Answer::Placed((0..tokens.len()).collect())));
+        }
+        Interaction::Gather { pictures, .. } => {
+            let right: Vec<usize> = (0..pictures.len())
+                .filter(|index| pictures[*index].belongs)
+                .collect();
+
+            assert!(right.len() >= 2 && right.len() < pictures.len());
+            assert!(question.is_correct(&Answer::Placed(right.clone())));
+            assert!(!question.is_correct(&Answer::Placed(right[1..].to_vec())));
+            assert!(!question.is_correct(&Answer::Placed((0..pictures.len()).collect())));
         }
         Interaction::Choice { .. } => {}
     });
@@ -255,6 +265,91 @@ fn a_session_never_repeats_a_question() {
             }
         }
     }
+}
+
+const NUMBERS: [&str; 10] = [
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+];
+
+fn number_named(word: &str) -> Option<usize> {
+    NUMBERS
+        .iter()
+        .position(|number| *number == word)
+        .map(|index| index + 1)
+}
+
+/// Finds the answer from what is heard and shown, without looking at the key.
+#[test]
+fn the_english_key_agrees_with_what_is_heard() {
+    every_question(|question| {
+        let heard = question.listen.as_deref().unwrap_or_default();
+        let plain = heard
+            .trim_start_matches("a ")
+            .trim_start_matches("an ")
+            .trim_end_matches('.');
+
+        match &question.interaction {
+            Interaction::Choice { cards, correct } => match (question.template.as_str(), &cards[*correct]) {
+                ("animals-1a" | "animals-2a" | "colors-1a" | "colors-2a", Card::Picture { word, .. }) => {
+                    assert_eq!(word, heard);
+                }
+                ("animals-3a", Card::Picture { word, .. }) => {
+                    assert!(plain.ends_with(word.as_str()), "{question:?}")
+                }
+                ("colors-3a" | "describing-animals-1a", Card::Picture { word, .. }) => {
+                    assert_eq!(word, plain)
+                }
+                ("numbers-1a" | "numbers-2a", Card::Number { value }) => {
+                    assert_eq!(number_named(heard), Some(*value));
+                }
+                ("numbers-3a", Card::Items { count, .. }) => {
+                    assert_eq!(number_named(heard.split(' ').next().unwrap()), Some(*count));
+                }
+                ("numbers-3b", Card::Word { text }) => {
+                    let Scene::Groups { groups } = &question.scene else {
+                        panic!("{question:?}")
+                    };
+                    assert_eq!(number_named(text), Some(visible(groups)));
+                }
+                _ => {}
+            },
+            Interaction::Fill { target, .. } if question.template.starts_with("numbers") => {
+                assert_eq!(number_named(heard), Some(*target));
+            }
+            Interaction::Gather { pictures, .. } => {
+                for picture in pictures {
+                    match question.template.as_str() {
+                        "animals-1b" | "colors-1b" => assert_eq!(picture.belongs, picture.word == heard),
+                        "describing-animals-1b" => {
+                            assert_eq!(picture.belongs, picture.word.contains(heard))
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            _ => {}
+        }
+    });
+}
+
+#[test]
+fn every_english_round_introduces_its_words_first() {
+    for topic in Topic::ALL {
+        for level in LEVELS {
+            let words = words(topic, level);
+
+            assert_eq!(words.is_empty(), topic.subject() == Subject::Matematika);
+            assert!(words.len() <= 6);
+        }
+    }
+}
+
+#[test]
+fn a_question_saved_before_english_still_loads() {
+    let mut saved = serde_json::to_value(generate(Topic::Menghitung, 1, 0, &mut Rng::with_seed(1))).unwrap();
+    saved.as_object_mut().unwrap().remove("listen");
+
+    assert_eq!(serde_json::from_value::<Question>(saved).unwrap().listen, None);
 }
 
 #[test]
