@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BIG_BUTTON, CloseButton, GO, SpeakButton } from '@/components/controls';
 import { SiTahu } from '@/components/SiTahu';
 import { StickerArt } from '@/components/StickerArt';
+import { describeTask } from '@/lib/spoken';
 import { speak, stopSpeaking } from '@/lib/speech';
 import { PLACES } from '@/lib/places';
 import { type Sticker, stickerFor } from '@/lib/stickers';
@@ -100,7 +101,7 @@ function Slot({ slot: { topic, level, earned }, onOpen }: { slot: Slot; onOpen: 
 
 function Detail({ sticker: { animal, name, fact }, onClose }: { sticker: Sticker; onClose: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);
-    const task = `Giliranmu! Ceritakan ciri-ciri ${name.toLowerCase()}. Lihat badannya, warnanya, dan kepalanya.`;
+    const task = describeTask(name);
 
     useEffect(() => {
         dialog.current?.showModal();

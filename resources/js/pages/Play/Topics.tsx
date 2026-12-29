@@ -8,6 +8,7 @@ import { Scene } from '@/components/Scene';
 import { SiTahu } from '@/components/SiTahu';
 import { StickerArt } from '@/components/StickerArt';
 import { sound } from '@/lib/sound';
+import { GREETING } from '@/lib/spoken';
 import { speak } from '@/lib/speech';
 import { PLACES } from '@/lib/places';
 import { stickerFor } from '@/lib/stickers';
@@ -68,7 +69,7 @@ export default function Topics({ child, topics, siblings }: Props) {
                     <SiTahu mood="senang" className="w-16 shrink-0 pendek:w-11" />
                     <div className="flex items-center gap-3 rounded-kartu bg-white py-1.5 pr-1.5 pl-4 pendek:hidden">
                         <p className="text-lg leading-tight font-bold sm:text-xl">{greeting}</p>
-                        <SpeakButton text={greeting} />
+                        <SpeakButton text={GREETING} />
                     </div>
                 </div>
                 <nav className="flex flex-wrap gap-2 font-bold sm:text-lg">

@@ -26,6 +26,12 @@ Menambah template:
 
 Server hanya mengirim babak mana yang selesai. Nama, fakta, dan gambar hewan ada di `resources/js/lib/stickers.ts` dan `resources/js/components/animals.tsx`.
 
+## Suara
+
+Setiap teks yang diucapkan punya satu MP3 di `public/suara/f1`. Nama berkasnya hash dari teks itu, jadi halaman bisa mencarinya tanpa daftar. `resources/js/lib/speech.ts` memutarnya. Kalau rekaman gagal dimuat, suara bawaan perangkat dipakai.
+
+Teks soal berasal dari `bank.rs`, teks halaman dari `resources/js/lib/spoken.ts`. Setelah mengubahnya, rekam ulang dengan `tools/suara`. `tests/speech.rs` gagal kalau ada soal yang belum direkam.
+
 ## Keamanan
 
 - Setiap query anak dan babak dibatasi ke pemilik akun.

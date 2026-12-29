@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import { SpeakButton } from '@/components/controls';
 import { Scene } from '@/components/Scene';
 import { SiTahu } from '@/components/SiTahu';
+import { WHO_PLAYS } from '@/lib/spoken';
 import type { Child } from '@/types';
 
 export default function Children({ children }: { children: Child[] }) {
@@ -13,8 +14,8 @@ export default function Children({ children }: { children: Child[] }) {
 
             <SiTahu mood="bertanya" className="w-28 sm:w-36" />
             <div className="mt-5 flex items-center gap-4">
-                <SpeakButton text="Siapa yang main?" />
-                <h1 className="font-display text-4xl leading-none font-extrabold sm:text-6xl">Siapa yang main?</h1>
+                <SpeakButton text={WHO_PLAYS} />
+                <h1 className="font-display text-4xl leading-none font-extrabold sm:text-6xl">{WHO_PLAYS}</h1>
             </div>
 
             <ul className="mt-10 flex w-full max-w-4xl flex-wrap justify-center gap-4 sm:gap-6">

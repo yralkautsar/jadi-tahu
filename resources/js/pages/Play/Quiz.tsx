@@ -7,6 +7,7 @@ import { type Mood, SiTahu } from '@/components/SiTahu';
 import { StickerArt } from '@/components/StickerArt';
 import { type Answer, isCorrect, useAnswerQueue } from '@/lib/answers';
 import { sound } from '@/lib/sound';
+import { NEW_STICKER, NOT_YET } from '@/lib/spoken';
 import { speak, stopSpeaking } from '@/lib/speech';
 import { stickerFor } from '@/lib/stickers';
 import { ChoiceAnswer } from '@/quiz/ChoiceAnswer';
@@ -82,7 +83,7 @@ function Round(props: Props) {
         } else {
             setMistakes([...mistakes, given]);
             sound.wrong();
-            speak(`Belum pas. ${current.content.hint}`);
+            speak(NOT_YET, current.content.hint);
         }
     }
 
@@ -171,7 +172,7 @@ function Round(props: Props) {
                                     >
                                         <SiTahu mood="berpikir" className="w-16 shrink-0 sm:w-20" />
                                         <p className="grow text-xl leading-snug sm:text-2xl">
-                                            <strong className="block font-display">Belum pas.</strong>
+                                            <strong className="block font-display">{NOT_YET}</strong>
                                             {keepNumbers(question.hint)}
                                         </p>
                                         <SpeakButton text={question.hint} className="rounded-full ring-3 ring-white" />
@@ -234,7 +235,7 @@ function Track({ filled, total, mood }: { filled: number; total: number; mood: M
 }
 
 /** The first time a round is finished, its sticker waits for the child to open it. */
-function Finished({ child, topic, title, level, lastLevel, isReplay }: Props) {
+function Finished({ child, topic, level, lastLevel, isReplay }: Props) {
     const [open, setOpen] = useState(isReplay);
     const [starting, setStarting] = useState(false);
     const heading = useRef<HTMLHeadingElement>(null);
@@ -242,7 +243,7 @@ function Finished({ child, topic, title, level, lastLevel, isReplay }: Props) {
 
     useEffect(() => {
         heading.current?.focus({ preventScroll: true });
-        speak(open ? `${name}. ${fact}` : 'Kamu dapat stiker! Hewan apa ini?');
+        speak(open ? `${name}. ${fact}` : NEW_STICKER);
     }, [open, name, fact]);
 
     if (!open) {
@@ -304,7 +305,7 @@ function Finished({ child, topic, title, level, lastLevel, isReplay }: Props) {
                             )
                         }
                     >
-                        {title} babak {level + 1}
+                        Lanjut ke babak {level + 1}
                     </GoButton>
                 )}
                 <Link

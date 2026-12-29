@@ -1,7 +1,8 @@
 import { Form, Head, Link, router, usePoll } from '@inertiajs/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { speak, useCanSpeak } from '@/lib/speech';
+import { GREETING } from '@/lib/spoken';
+import { speak } from '@/lib/speech';
 
 interface Topic {
     title: string;
@@ -274,8 +275,6 @@ function NameInput({ error, defaultValue }: { error?: string; defaultValue?: str
 }
 
 function Settings({ email }: { email: string }) {
-    const canSpeak = useCanSpeak();
-
     return (
         <section aria-labelledby="settings" className="border-t border-neutral-200 pt-8">
             <h2 id="settings" className="text-lg font-semibold">
@@ -297,20 +296,10 @@ function Settings({ email }: { email: string }) {
 
             <div className="mt-8 max-w-prose">
                 <h3 className="font-medium">Suara soal</h3>
-                {canSpeak ? (
-                    <button
-                        type="button"
-                        className={`${SECONDARY} mt-2`}
-                        onClick={() => speak('Halo! Mau cari tahu apa?')}
-                    >
-                        Coba suara
-                    </button>
-                ) : (
-                    <p className="mt-1">
-                        Alat ini belum punya suara Bahasa Indonesia, jadi soal tidak dibacakan. Pasang lewat pengaturan
-                        perangkat, bagian text to speech.
-                    </p>
-                )}
+                <p className="mt-1">Kalau tidak terdengar, cek volume media dan mode senyap di alat ini.</p>
+                <button type="button" className={`${SECONDARY} mt-2`} onClick={() => speak(GREETING)}>
+                    Coba suara
+                </button>
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">

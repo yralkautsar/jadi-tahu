@@ -24,7 +24,7 @@ export interface Sticker {
 }
 
 /** One sticker per round, in order. The three animals of a topic share its place in lib/places.ts. The source of every fact is in docs/stiker.md. */
-const STICKERS: Record<TopicSlug, [Sticker, Sticker, Sticker]> = {
+export const STICKERS: Record<TopicSlug, [Sticker, Sticker, Sticker]> = {
     menghitung: [
         {
             animal: 'kapibara',

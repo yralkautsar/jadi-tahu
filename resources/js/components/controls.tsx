@@ -1,7 +1,7 @@
 import type { ComponentProps, InputHTMLAttributes } from 'react';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 
-import { speak, useCanSpeak } from '@/lib/speech';
+import { speak } from '@/lib/speech';
 
 /** Shared by every big button and link a child presses. The lower edge sinks to answer the finger. */
 export const BIG_BUTTON =
@@ -40,40 +40,27 @@ export function CloseButton({ className = '', ...props }: ComponentProps<'button
 }
 
 export function SpeakButton({ text, className = '' }: { text: string; className?: string }) {
-    const canSpeak = useCanSpeak();
-    const [explained, setExplained] = useState(false);
-
     return (
-        <span className={`relative shrink-0 ${className}`}>
-            <button
-                type="button"
-                aria-label="Dengarkan"
-                onClick={() => (canSpeak ? speak(text) : setExplained(!explained))}
-                className="flex size-16 items-center justify-center rounded-full bg-tinta text-white transition-transform active:scale-90"
+        <button
+            type="button"
+            aria-label="Dengarkan"
+            onClick={() => speak(text)}
+            className={`flex size-16 shrink-0 items-center justify-center rounded-full bg-tinta text-white transition-transform active:scale-90 ${className}`}
+        >
+            <svg
+                viewBox="0 0 32 32"
+                aria-hidden="true"
+                className="size-9"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             >
-                <svg
-                    viewBox="0 0 32 32"
-                    aria-hidden="true"
-                    className="size-9"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                >
-                    <path d="M5 12h5l7-6v20l-7-6H5Z" fill="currentColor" />
-                    {canSpeak ? <path d="M21 11c2 3 2 7 0 10m4-14c4 5 4 13 0 18" /> : <path d="m22 12 7 8m0-8-7 8" />}
-                </svg>
-            </button>
-            {explained && !canSpeak && (
-                <span
-                    role="status"
-                    className="absolute top-full left-0 z-10 mt-2 w-56 rounded-xl bg-tinta p-3 text-base leading-snug text-white"
-                >
-                    Suara belum ada di alat ini. Minta orang tua membacakan.
-                </span>
-            )}
-        </span>
+                <path d="M5 12h5l7-6v20l-7-6H5Z" fill="currentColor" />
+                <path d="M21 11c2 3 2 7 0 10m4-14c4 5 4 13 0 18" />
+            </svg>
+        </button>
     );
 }
 
