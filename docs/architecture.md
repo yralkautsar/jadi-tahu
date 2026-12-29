@@ -1,6 +1,6 @@
 # Arsitektur
 
-- Server: Laravel Rust 0.7 (Axum, Tokio), masih beta. Baca `docs/upgrade.md` di crate sebelum naik versi.
+- Server: Laravel Rust 0.7 (Axum, Tokio), masih beta. Baca [panduan upgrade](https://github.com/laravel/rust-framework/blob/0.x/docs/upgrade.md) sebelum naik versi.
 - Halaman: Inertia, React, TypeScript, Tailwind 4
 - Database: Postgres di Supabase. Login ditangani Laravel, jadi Auth dan Data API Supabase tidak dipakai.
 - Hosting: Vercel, dari `Dockerfile`, region Singapore
