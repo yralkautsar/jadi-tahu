@@ -22,10 +22,16 @@ pub enum Topic {
     Colors,
     Numbers,
     DescribingAnimals,
+    Describing,
+    Introductions,
+    Greetings,
+    Shapes,
+    Family,
 }
 
 impl Topic {
-    pub const ALL: [Topic; 9] = [
+    /// Every topic a saved round can belong to, retired ones included.
+    pub const ALL: [Topic; 14] = [
         Topic::Menghitung,
         Topic::Membandingkan,
         Topic::Menambah,
@@ -35,7 +41,25 @@ impl Topic {
         Topic::Colors,
         Topic::Numbers,
         Topic::DescribingAnimals,
+        Topic::Describing,
+        Topic::Introductions,
+        Topic::Greetings,
+        Topic::Shapes,
+        Topic::Family,
     ];
+
+    /// The topics a child can play now.
+    pub fn playable() -> impl Iterator<Item = Topic> {
+        Topic::ALL.into_iter().filter(|topic| !topic.is_retired())
+    }
+
+    /// Too easy for the child they were made for. Their stickers and results stay, but nothing new is asked.
+    pub fn is_retired(self) -> bool {
+        matches!(
+            self,
+            Topic::Animals | Topic::Colors | Topic::Numbers | Topic::DescribingAnimals
+        )
+    }
 
     pub fn subject(self) -> Subject {
         match self {
@@ -44,9 +68,7 @@ impl Topic {
             | Topic::Menambah
             | Topic::Mengurangi
             | Topic::BentukPola => Subject::Matematika,
-            Topic::Animals | Topic::Colors | Topic::Numbers | Topic::DescribingAnimals => {
-                Subject::BahasaInggris
-            }
+            _ => Subject::BahasaInggris,
         }
     }
 
@@ -61,6 +83,11 @@ impl Topic {
             Topic::Colors => "colors",
             Topic::Numbers => "numbers",
             Topic::DescribingAnimals => "describing-animals",
+            Topic::Describing => "describing",
+            Topic::Introductions => "introductions",
+            Topic::Greetings => "greetings",
+            Topic::Shapes => "shapes",
+            Topic::Family => "family",
         }
     }
 
@@ -74,7 +101,13 @@ impl Topic {
             Topic::Animals => "Animals",
             Topic::Colors => "Colors",
             Topic::Numbers => "Numbers",
-            Topic::DescribingAnimals => "Describing Animals",
+            // Its successor has the same name.
+            Topic::DescribingAnimals => "Describing Animals (lama)",
+            Topic::Describing => "Describing Animals",
+            Topic::Introductions => "Introductions",
+            Topic::Greetings => "Greetings",
+            Topic::Shapes => "Shapes",
+            Topic::Family => "Family",
         }
     }
 }
@@ -116,15 +149,18 @@ pub enum Shape {
     Persegi,
     PersegiPanjang,
     SegiLima,
+    Bintang,
+    Oval,
 }
 
 impl Shape {
     pub fn sides(self) -> usize {
         match self {
-            Shape::Lingkaran => 0,
+            Shape::Lingkaran | Shape::Oval => 0,
             Shape::Segitiga => 3,
             Shape::Persegi | Shape::PersegiPanjang => 4,
             Shape::SegiLima => 5,
+            Shape::Bintang => 10,
         }
     }
 }
@@ -156,6 +192,23 @@ pub enum Thing {
     Ball,
     Car,
     Hat,
+    Rani,
+    Budi,
+    Sari,
+    Dimas,
+    Mother,
+    Father,
+    Sister,
+    Brother,
+    Baby,
+    Grandmother,
+    Grandfather,
+    Aunt,
+    Uncle,
+    Morning,
+    Afternoon,
+    Evening,
+    Night,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -178,6 +231,16 @@ pub struct Picture {
     pub thing: Thing,
     pub paint: Option<Paint>,
     pub small: bool,
+    /// Something shown beside the person, like the animal they talk about.
+    #[serde(default)]
+    pub with: Option<Thing>,
+}
+
+/// One speech bubble. Without text it is the line the child has to find.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Line {
+    pub who: Thing,
+    pub text: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -219,12 +282,17 @@ pub enum Scene {
     },
     Shape {
         shape: Shape,
+        #[serde(default)]
+        color: Option<usize>,
     },
     Object {
         name: String,
     },
     Picture {
         picture: Picture,
+    },
+    Talk {
+        lines: Vec<Line>,
     },
 }
 
@@ -249,6 +317,8 @@ pub enum Card {
         shape: Shape,
         color: usize,
         label: Option<String>,
+        #[serde(default)]
+        small: bool,
     },
     /// `word` is its English name, shown once the child has found it.
     Picture {
@@ -257,6 +327,10 @@ pub enum Card {
     },
     /// English text the child can listen to before choosing it.
     Word {
+        text: String,
+    },
+    /// What an English text means, in Indonesian. It is read aloud as well.
+    Meaning {
         text: String,
     },
 }
@@ -302,6 +376,11 @@ pub enum Interaction {
         pictures: Vec<Picked>,
         into: String,
     },
+    /// Put the words in the order of `sentence`.
+    Arrange {
+        words: Vec<String>,
+        sentence: String,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, db::Json)]
@@ -313,6 +392,9 @@ pub struct Question {
     // Questions saved before Bahasa Inggris do not have it.
     #[serde(default)]
     pub listen: Option<String>,
+    /// English text read aloud once the question is solved, when that is not `listen`.
+    #[serde(default)]
+    pub after: Option<String>,
     pub scene: Scene,
     pub interaction: Interaction,
 }
@@ -320,14 +402,18 @@ pub struct Question {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Answer {
     Choice(usize),
-    /// Positions in the tray of everything the child moved.
+    /// Positions of everything the child moved, in that order.
     Placed(Vec<usize>),
 }
 
 impl Question {
     /// Every English text this question can say aloud.
     pub fn english(&self) -> Vec<String> {
-        let mut texts: Vec<String> = self.listen.iter().cloned().collect();
+        let mut texts: Vec<String> = self.listen.iter().chain(&self.after).cloned().collect();
+
+        if let Scene::Talk { lines } = &self.scene {
+            texts.extend(lines.iter().filter_map(|line| line.text.clone()));
+        }
 
         match &self.interaction {
             Interaction::Choice { cards, .. } => texts.extend(cards.iter().filter_map(|card| match card {
@@ -337,7 +423,25 @@ impl Question {
             Interaction::Gather { pictures, .. } => {
                 texts.extend(pictures.iter().map(|picture| picture.word.clone()));
             }
+            Interaction::Arrange { words, sentence } => {
+                texts.extend(words.iter().map(|word| spoken_word(word)));
+                texts.push(sentence.clone());
+            }
             _ => {}
+        }
+
+        texts
+    }
+
+    /// Every Indonesian text this question can say aloud.
+    pub fn indonesian(&self) -> Vec<String> {
+        let mut texts = vec![self.prompt.clone(), self.hint.clone()];
+
+        if let Interaction::Choice { cards, .. } = &self.interaction {
+            texts.extend(cards.iter().filter_map(|card| match card {
+                Card::Meaning { text } => Some(text.clone()),
+                _ => None,
+            }));
         }
 
         texts
@@ -358,9 +462,23 @@ impl Question {
             (Interaction::Gather { pictures, .. }, Answer::Placed(placed)) => {
                 is_exactly(placed, pictures.iter().map(|picture| picture.belongs))
             }
+            // Two equal words may trade places, so the sentence decides.
+            (Interaction::Arrange { words, sentence }, Answer::Placed(placed)) => {
+                is_set_below(placed, words.len())
+                    && placed
+                        .iter()
+                        .map(|index| words[*index].as_str())
+                        .eq(sentence.split(' '))
+            }
             _ => false,
         }
     }
+}
+
+/// A word on its own is said without the punctuation of its sentence.
+// The same as `spokenWord` in resources/js/lib/spoken.ts.
+fn spoken_word(word: &str) -> String {
+    word.trim_end_matches(['.', ',', '!', '?']).to_string()
 }
 
 /// The child moved everything that belongs and nothing else.

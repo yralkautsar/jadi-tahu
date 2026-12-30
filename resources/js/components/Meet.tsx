@@ -9,6 +9,7 @@ import type { Word } from '@/types';
 /** The words of an English round, before the first question. Nobody can recognise a word they never heard. */
 export function Meet({ words, onStart }: { words: Word[]; onStart: () => void }) {
     const [heard, setHeard] = useState<number[]>([]);
+    const isLong = words.some(({ english }) => english.length > 12);
 
     return (
         <div className="flex grow flex-col gap-5">
@@ -33,12 +34,13 @@ export function Meet({ words, onStart }: { words: Word[]; onStart: () => void })
                             <span className="flex h-24 w-full items-center justify-center sm:h-28 pendek:h-20">
                                 <Face card={word.face} />
                             </span>
-                            <span lang="en" className="mt-2 font-display text-2xl leading-tight font-bold sm:text-3xl">
+                            <span
+                                lang="en"
+                                className={`mt-2 font-display leading-tight font-bold text-balance ${isLong ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'}`}
+                            >
                                 {word.english}
                             </span>
-                            {word.face.kind !== 'number' && (
-                                <span className="text-base leading-tight sm:text-lg">{word.meaning}</span>
-                            )}
+                            <span className="text-base leading-tight text-balance sm:text-lg">{word.meaning}</span>
                         </button>
                     </li>
                 ))}

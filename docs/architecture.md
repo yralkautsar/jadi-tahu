@@ -76,24 +76,28 @@ sequenceDiagram
 
 ## Bank soal
 
-`src/quiz/bank.rs` membuat soal Matematika dari 30 template dengan angka acak. `src/quiz/english.rs` membuat soal Bahasa Inggris dari 24 template dan daftar kata. `tests/bank.rs` mencari ulang jawaban dari kalimat soal, suara, dan gambarnya.
+`src/quiz/bank.rs` membuat soal Matematika dari 30 template dengan angka acak. Folder `src/quiz/english` membuat soal Bahasa Inggris dari 45 template, satu berkas per topik. Matematika punya 2 template per babak, Bahasa Inggris 3. `tests/bank.rs` mencari ulang jawaban dari kalimat soal, suara, dan gambarnya.
 
 Menambah template:
-1. Tulis fungsinya di `bank.rs` atau `english.rs`, lalu daftarkan di `mathematics` atau `generate`.
-2. Tambahkan pemeriksaan jawabannya di `the_key_agrees_with_the_story` atau `the_english_key_agrees_with_what_is_heard`.
+1. Tulis fungsinya di `bank.rs` atau berkas topiknya di `english`, lalu daftarkan di `mathematics` atau `generate`.
+2. Tambahkan pemeriksaan jawabannya di `the_key_agrees_with_the_story` atau `the_other_english_keys_agree_with_what_is_heard`.
 3. Kalau bentuk soalnya baru, ubah `src/quiz/question.rs` dan `resources/js/types.ts` bersamaan.
+
+Kalimat Inggris yang ditulis tangan ada di daftar `const` di atas setiap berkas topik. Menambah satu baris di daftar itu sudah cukup untuk menambah soal.
+
+Topik yang pensiun tetap ada di `Topic::ALL`, karena babak lamanya masih tersimpan. `Topic::playable()` hanya berisi topik yang bisa dimainkan. Alamat kuis topik pensiun menjawab 404.
 
 Pelajaran sebuah topik ditentukan `Topic::subject` di server dan `PLACES` di `resources/js/lib/places.ts`.
 
 ## Stiker
 
-Server hanya mengirim babak mana yang selesai. Nama dan fakta ada di `resources/js/lib/stickers.ts`. Gambarnya di `animals.tsx` dan `foods.tsx` dalam `resources/js/components`.
+Server hanya mengirim babak mana yang selesai. Nama dan fakta ada di `resources/js/lib/stickers.ts`. Gambarnya di `animals.tsx` dan `foods.tsx` dalam `resources/js/components`. Orang di soal Bahasa Inggris digambar di `people.tsx`.
 
 ## Suara
 
 Setiap kalimat yang diucapkan punya satu MP3 di `public/suara/maya`. Teks Inggris diawali `en:` dan direkam utuh. Nama berkasnya hash dari kalimat itu, jadi halaman bisa mencarinya tanpa daftar. `resources/js/lib/speech.ts` memutarnya. Kalau rekaman gagal dimuat, suara bawaan perangkat dipakai.
 
-Teks soal berasal dari `bank.rs` dan `english.rs`, teks halaman dari `resources/js/lib/spoken.ts`. Setelah mengubahnya, rekam ulang dengan `tools/suara`. `tests/speech.rs` gagal kalau ada soal yang belum direkam.
+Teks soal berasal dari `bank.rs` dan folder `english`, teks halaman dari `resources/js/lib/spoken.ts`. Setelah mengubahnya, rekam ulang dengan `tools/suara`. `tests/speech.rs` gagal kalau ada soal yang belum direkam.
 
 ## Keamanan
 

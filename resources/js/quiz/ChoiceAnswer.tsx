@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { COLOR_WORDS, ITEM_WORDS, ItemArt, SHAPE_WORDS, ShapeArt } from '@/components/art';
 import { GoButton } from '@/components/controls';
 import { PictureArt } from '@/components/things';
-import { english } from '@/lib/spoken';
+import { cardText } from '@/lib/spoken';
 import { speak } from '@/lib/speech';
 import type { Card, Choice } from '@/types';
 
@@ -17,28 +17,26 @@ interface Props {
 export function ChoiceAnswer({ interaction: { cards, correct }, tried, solved, onAnswer }: Props) {
     const [picked, setPicked] = useState<number | null>(null);
     // A child who cannot read English yet has to hear a card before choosing it.
-    const isListening = cards[0]?.kind === 'word';
+    const isListening = cardText(cards[0]!) !== null;
+    const isLong = cards.some((card) => (cardText(card)?.length ?? 0) > LONG);
 
     function touch(index: number) {
-        const card = cards[index]!;
+        const text = cardText(cards[index]!);
 
-        if (card.kind !== 'word') {
+        if (text === null) {
             onAnswer(index);
 
             return;
         }
 
         setPicked(index);
-        speak(english(card.text));
+        speak(text);
     }
 
     return (
         <>
             <div
-                className="mx-auto grid gap-3 sm:gap-5"
-                style={{
-                    gridTemplateColumns: `repeat(${cards.length}, minmax(0, ${cards.length === 2 ? 400 : 300}px))`,
-                }}
+                className={`mx-auto grid w-full gap-3 sm:gap-5 ${COLUMNS[cards.length]} ${isLong ? 'max-sm:grid-cols-1' : ''}`}
             >
                 {cards.map((card, index) => {
                     const wrong = tried.includes(index);
@@ -52,7 +50,7 @@ export function ChoiceAnswer({ interaction: { cards, correct }, tried, solved, o
                             onClick={() => touch(index)}
                             aria-pressed={isListening ? picked === index : undefined}
                             aria-label={describe(card)}
-                            className={`relative flex min-h-24 flex-col items-center justify-center rounded-kartu border-4 bg-white p-3 transition-[translate,box-shadow] duration-75 sm:min-h-38 ${
+                            className={`relative flex min-h-24 flex-col items-center justify-center rounded-kartu border-4 bg-white p-3 transition-[translate,box-shadow] duration-75 sm:min-h-38 ${isLong ? 'max-sm:min-h-18' : ''} ${
                                 right
                                     ? 'border-jalan shadow-[0_7px_0_var(--color-jalan)]'
                                     : wrong
@@ -63,13 +61,13 @@ export function ChoiceAnswer({ interaction: { cards, correct }, tried, solved, o
                             }`}
                         >
                             <span
-                                className={`flex size-full flex-col items-center justify-center ${wrong ? 'opacity-35' : ''}`}
+                                className={`flex size-full items-center justify-center ${isLong ? 'gap-3 max-sm:justify-start sm:flex-col' : 'flex-col'} ${wrong ? 'opacity-35' : ''}`}
                             >
                                 <Face card={card} />
                                 {card.kind === 'picture' && (
                                     <span
                                         lang="en"
-                                        className={`font-display text-xl leading-tight font-bold sm:text-2xl ${right ? '' : 'invisible'}`}
+                                        className={`font-display leading-tight font-bold ${card.word.length > 12 ? 'text-base sm:text-xl' : 'text-xl sm:text-2xl'} ${right ? '' : 'invisible'}`}
                                     >
                                         {card.word}
                                     </span>
@@ -94,6 +92,15 @@ export function ChoiceAnswer({ interaction: { cards, correct }, tried, solved, o
     );
 }
 
+/** Past this many characters a text no longer fits a narrow card on a phone. */
+const LONG = 11;
+
+const COLUMNS: Record<number, string> = {
+    2: 'max-w-3xl grid-cols-2',
+    3: 'max-w-4xl grid-cols-3',
+    4: 'max-w-4xl grid-cols-2 sm:grid-cols-4',
+};
+
 function describe(card: Card): string {
     switch (card.kind) {
         case 'number':
@@ -107,6 +114,7 @@ function describe(card: Card): string {
         case 'picture':
             return card.word;
         case 'word':
+        case 'meaning':
             return card.text;
     }
 }
@@ -136,19 +144,26 @@ export function Face({ card }: { card: Card }) {
         case 'shape':
             return (
                 <>
-                    <ShapeArt shape={card.shape} color={card.color} className="size-16 sm:size-24" />
+                    <ShapeArt
+                        shape={card.shape}
+                        color={card.color}
+                        className={card.small ? 'size-9 sm:size-12' : 'size-16 sm:size-24'}
+                    />
                     {card.label && <span className="mt-2 text-base font-bold sm:text-xl">{card.label}</span>}
                 </>
             );
         case 'picture':
             return <PictureArt picture={card.picture} className="h-full max-h-24 w-full sm:max-h-36" />;
         case 'word':
+        case 'meaning':
             return (
                 <>
                     <Ear />
                     <span
-                        lang="en"
-                        className="mt-2 font-display text-xl leading-tight font-bold text-balance sm:text-3xl"
+                        lang={card.kind === 'word' ? 'en' : undefined}
+                        className={`font-display text-xl leading-tight font-bold text-balance ${
+                            card.text.length > 14 ? 'max-sm:text-left sm:text-2xl' : 'sm:text-3xl'
+                        }`}
                     >
                         {card.text}
                     </span>
@@ -162,7 +177,7 @@ function Ear() {
         <svg
             viewBox="0 0 32 32"
             aria-hidden="true"
-            className="size-9 sm:size-11"
+            className="size-9 shrink-0 sm:size-11"
             fill="none"
             stroke="currentColor"
             strokeWidth="3"

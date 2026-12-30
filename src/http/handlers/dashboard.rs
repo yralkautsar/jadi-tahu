@@ -29,6 +29,7 @@ struct TopicSummary {
     answered: i64,
     first_try: i64,
     in_progress: bool,
+    retired: bool,
 }
 
 #[derive(Serialize)]
@@ -100,9 +101,11 @@ fn report(child: Child, rows: &[RoundRow]) -> ChildReport {
                     .count(),
                 answered: of_topic.iter().map(|row| row.answered).sum(),
                 first_try: of_topic.iter().map(|row| row.first_try).sum(),
-                in_progress: of_topic.iter().any(|row| row.finished_at.is_none()),
+                in_progress: !topic.is_retired() && of_topic.iter().any(|row| row.finished_at.is_none()),
+                retired: topic.is_retired(),
             }
         })
+        .filter(|summary| !summary.retired || summary.answered > 0)
         .collect();
 
     let recent = rows

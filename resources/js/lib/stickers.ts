@@ -29,7 +29,22 @@ export type FoodName =
     | 'tahu'
     | 'kelapa'
     | 'nanas'
-    | 'semangka';
+    | 'semangka'
+    | 'mangga'
+    | 'alpukat'
+    | 'anggur'
+    | 'nasi'
+    | 'telur'
+    | 'keju'
+    | 'es_krim'
+    | 'cokelat'
+    | 'popcorn'
+    | 'kentang'
+    | 'cabai'
+    | 'kacang_tanah'
+    | 'durian'
+    | 'buah_naga'
+    | 'pepaya';
 
 export type StickerPicture = AnimalName | FoodName;
 
@@ -126,6 +141,106 @@ export const STICKERS: Record<TopicSlug, [Sticker, Sticker, Sticker]> = {
             picture: 'landak',
             name: 'Landak',
             fact: 'Duri landak sebenarnya rambut yang keras. Landak tidak bisa menembakkan durinya.',
+        },
+    ],
+    describing: [
+        {
+            picture: 'mangga',
+            name: 'Mango',
+            meaning: 'Mangga',
+            fact: 'Mangga masih satu keluarga dengan kacang mete. Padahal bentuknya jauh berbeda.',
+        },
+        {
+            picture: 'alpukat',
+            name: 'Avocado',
+            meaning: 'Alpukat',
+            fact: 'Alpukat tidak jadi lunak di pohonnya. Dia baru lunak setelah dipetik.',
+        },
+        {
+            picture: 'anggur',
+            name: 'Grapes',
+            meaning: 'Anggur',
+            fact: 'Anggur yang dikeringkan berubah jadi kismis. Jadi kismis itu anggur yang keriput.',
+        },
+    ],
+    introductions: [
+        {
+            picture: 'nasi',
+            name: 'Rice',
+            meaning: 'Nasi',
+            fact: 'Nasi berasal dari padi. Padi itu sejenis rumput, dan banyak yang ditanam di sawah berair.',
+        },
+        {
+            picture: 'telur',
+            name: 'Egg',
+            meaning: 'Telur',
+            fact: 'Kulit telur punya ribuan lubang yang sangat kecil. Udara bisa masuk lewat lubang itu.',
+        },
+        {
+            picture: 'keju',
+            name: 'Cheese',
+            meaning: 'Keju',
+            fact: 'Keju dibuat dari susu. Untuk 1 kilogram keju, perlu sekitar 10 kilogram susu.',
+        },
+    ],
+    greetings: [
+        {
+            picture: 'es_krim',
+            name: 'Ice cream',
+            meaning: 'Es krim',
+            fact: 'Es krim berisi banyak udara. Udaranya bisa sampai setengah dari isinya.',
+        },
+        {
+            picture: 'cokelat',
+            name: 'Chocolate',
+            meaning: 'Cokelat',
+            fact: 'Cokelat dibuat dari biji pohon kakao. Bijinya tumbuh di dalam buah.',
+        },
+        {
+            picture: 'popcorn',
+            name: 'Popcorn',
+            meaning: 'Berondong jagung',
+            fact: 'Di dalam biji jagung ada sedikit air. Kalau dipanaskan, airnya jadi uap, lalu bijinya meletus.',
+        },
+    ],
+    shapes: [
+        {
+            picture: 'kentang',
+            name: 'Potato',
+            meaning: 'Kentang',
+            fact: 'Kentang tumbuh di dalam tanah. Tetapi dia batang, bukan akar.',
+        },
+        {
+            picture: 'cabai',
+            name: 'Chili',
+            meaning: 'Cabai',
+            fact: 'Cabai terasa pedas di lidah kita. Tetapi kebanyakan burung tidak merasa pedas.',
+        },
+        {
+            picture: 'kacang_tanah',
+            name: 'Peanut',
+            meaning: 'Kacang tanah',
+            fact: 'Bunga kacang tanah mekar di atas tanah. Tetapi kacangnya tumbuh di dalam tanah.',
+        },
+    ],
+    family: [
+        {
+            picture: 'durian',
+            name: 'Durian',
+            meaning: 'Durian',
+            fact: 'Nama durian berasal dari kata duri. Kulitnya memang penuh duri yang tajam.',
+        },
+        {
+            picture: 'buah_naga',
+            name: 'Dragon fruit',
+            meaning: 'Buah naga',
+            fact: 'Buah naga adalah buah kaktus. Bunganya hanya mekar satu malam.',
+        },
+        {
+            picture: 'pepaya',
+            name: 'Papaya',
+            meaning: 'Pepaya',
+            fact: 'Belah satu pepaya, lalu lihat bijinya. Jumlahnya bisa ratusan!',
         },
     ],
     animals: [

@@ -170,151 +170,386 @@ Satu contoh dari setiap template. Angka berganti setiap main. Lembar ini untuk d
 
 # Bahasa Inggris
 
-## Animals
-
-**animals-1a** (tingkat 1)
-- Soal: Dengarkan. Mana gambarnya?
-- Terdengar: duck
-- Jawaban: gambar duck (pilihan: gambar rabbit, gambar cat, gambar duck)
-- Petunjuk: Artinya bebek.
-
-**animals-1b** (tingkat 1)
-- Soal: Dengarkan. Kumpulkan semua hewan yang disebut.
-- Terdengar: cat
-- Jawaban: cat, cat (dari 5 gambar)
-- Petunjuk: Artinya kucing. Cari semua kucing.
-
-**animals-2a** (tingkat 2)
-- Soal: Dengarkan. Mana gambarnya?
-- Terdengar: elephant
-- Jawaban: gambar elephant (pilihan: gambar elephant, gambar penguin, gambar turtle)
-- Petunjuk: Artinya gajah.
-
-**animals-2b** (tingkat 2)
-- Soal: Ini kupu-kupu. Apa bahasa Inggrisnya?
-- Jawaban: butterfly (pilihan: butterfly, zebra, giraffe)
-- Petunjuk: Dengarkan setiap kartu. Cari yang artinya kupu-kupu.
-
-**animals-3a** (tingkat 3)
-- Soal: Dengarkan. Hewan apa yang terlihat?
-- Terdengar: I see a capybara.
-- Jawaban: gambar capybara (pilihan: gambar capybara, gambar bat, gambar owl)
-- Petunjuk: Artinya aku melihat kapibara.
-
-**animals-3b** (tingkat 3)
-- Soal: Ini gurita. Apa bahasa Inggrisnya?
-- Jawaban: octopus (pilihan: capybara, octopus, whale)
-- Petunjuk: Dengarkan setiap kartu. Cari yang artinya gurita.
-
-
-## Colors
-
-**colors-1a** (tingkat 1)
-- Soal: Dengarkan. Mana warnanya?
-- Terdengar: green
-- Jawaban: gambar green (pilihan: gambar red, gambar green, gambar blue)
-- Petunjuk: Artinya hijau.
-
-**colors-1b** (tingkat 1)
-- Soal: Dengarkan. Kumpulkan balon yang warnanya disebut.
-- Terdengar: red
-- Jawaban: red, red (dari 5 gambar)
-- Petunjuk: Artinya merah. Cari semua balon merah.
-
-**colors-2a** (tingkat 2)
-- Soal: Dengarkan. Mana warnanya?
-- Terdengar: orange
-- Jawaban: gambar orange (pilihan: gambar orange, gambar brown, gambar black)
-- Petunjuk: Artinya oranye.
-
-**colors-2b** (tingkat 2)
-- Soal: Warna balon ini putih. Apa bahasa Inggrisnya?
-- Jawaban: white (pilihan: white, pink, purple)
-- Petunjuk: Dengarkan setiap kartu. Cari yang artinya putih.
-
-**colors-3a** (tingkat 3)
-- Soal: Dengarkan. Mana gambarnya?
-- Terdengar: a green ball
-- Jawaban: gambar green ball (pilihan: gambar blue ball, gambar green ball, gambar green car)
-- Petunjuk: Artinya bola hijau.
-
-**colors-3b** (tingkat 3)
-- Soal: Ini bola kuning. Apa bahasa Inggrisnya?
-- Jawaban: a yellow ball (pilihan: a yellow hat, a yellow ball, a red ball)
-- Petunjuk: Dengarkan setiap kartu. Warna dan bendanya harus cocok.
-
-
-## Numbers
-
-**numbers-1a** (tingkat 1)
-- Soal: Dengarkan. Angka berapa itu?
-- Terdengar: four
-- Jawaban: 4 (pilihan: 1, 4, 5)
-- Petunjuk: Artinya 4.
-
-**numbers-1b** (tingkat 1)
-- Soal: Dengarkan angkanya. Taruh apel sebanyak itu di keranjang.
-- Terdengar: four
-- Jawaban: pindahkan 4 (tersedia 6)
-- Petunjuk: Artinya 4. Hitung apel di keranjang.
-
-**numbers-2a** (tingkat 2)
-- Soal: Dengarkan. Angka berapa itu?
-- Terdengar: six
-- Jawaban: 6 (pilihan: 6, 9, 10)
-- Petunjuk: Artinya 6.
-
-**numbers-2b** (tingkat 2)
-- Soal: Dengarkan angkanya. Taruh donat sebanyak itu di piring.
-- Terdengar: ten
-- Jawaban: pindahkan 10 (tersedia 12)
-- Petunjuk: Artinya 10. Hitung donat di piring.
-
-**numbers-3a** (tingkat 3)
-- Soal: Dengarkan. Mana gambarnya?
-- Terdengar: four apples
-- Jawaban: 4 apel (pilihan: 4 apel, 4 bebek, 5 apel)
-- Petunjuk: Artinya 4 apel.
-
-**numbers-3b** (tingkat 3)
-- Soal: Ada berapa? Pilih bahasa Inggrisnya.
-- Jawaban: six (pilihan: five, six, seven)
-- Petunjuk: Sentuh gambarnya satu per satu. Dengarkan hitungannya.
-
-
 ## Describing Animals
 
-**describing-animals-1a** (tingkat 1)
-- Soal: Dengarkan. Mana gambarnya?
-- Terdengar: a big duck
-- Jawaban: gambar big duck (pilihan: gambar big cat, gambar small duck, gambar big duck)
-- Petunjuk: Artinya bebek besar.
+### Babak 1
 
-**describing-animals-1b** (tingkat 1)
-- Soal: Dengarkan. Kumpulkan semua hewan yang cocok.
-- Terdengar: big
-- Jawaban: a big cow, a big duck, a big cat (dari 6 gambar)
-- Petunjuk: Artinya besar. Cari semua hewan yang besar.
+Kenalan: It has a trunk, It has a long neck, It has stripes, It has a shell, It has wings, It has a beak.
 
-**describing-animals-2a** (tingkat 2)
+**describing-1a**
 - Soal: Dengarkan. Hewan mana yang cocok?
-- Terdengar: It has a trunk.
-- Jawaban: gambar elephant (pilihan: gambar elephant, gambar turtle, gambar bird)
-- Petunjuk: Artinya dia punya belalai.
+- Terdengar: It is very big. It lives in the sea.
+- Jawaban: gambar whale
+- Pilihan: gambar owl / gambar turtle / gambar whale / gambar penguin
+- Petunjuk: Artinya dia besar sekali dan tinggal di laut.
 
-**describing-animals-2b** (tingkat 2)
-- Soal: Ini kelinci. Kalimat mana yang cocok?
-- Jawaban: It has long ears. (pilihan: It has long ears., It has stripes., It has a long neck.)
-- Petunjuk: Dengarkan setiap kartu. Ingat, kelinci punya telinga panjang.
-
-**describing-animals-3a** (tingkat 3)
-- Soal: Dengarkan teka-teki ini. Hewan apa dia?
-- Terdengar: It has wings. It has big eyes.
-- Jawaban: gambar owl (pilihan: gambar owl, gambar zebra, gambar giraffe)
-- Petunjuk: Artinya dia punya sayap dan mata besar.
-
-**describing-animals-3b** (tingkat 3)
+**describing-1b**
 - Soal: Dengarkan. Kumpulkan semua hewan yang cocok.
-- Terdengar: It has four legs.
-- Jawaban: zebra, elephant, giraffe (dari 6 gambar)
-- Petunjuk: Artinya dia punya 4 kaki. Cari semua yang punya 4 kaki.
+- Terdengar: It has no legs.
+- Jawaban: octopus, whale, fish (dari 6 gambar)
+- Petunjuk: Artinya dia tidak punya kaki. Cari semua yang tidak punya kaki.
+
+**describing-1c**
+- Soal: Lihat gambarnya. Kalimat mana yang cocok?
+- Gambar: whale
+- Jawaban: It is very big. It lives in the sea.
+- Pilihan: It is small. It has long ears. / It is very big. It lives in the sea. / It has big eyes. It can fly.
+- Petunjuk: Cari yang artinya dia besar sekali dan tinggal di laut.
+
+### Babak 2
+
+Kenalan: It cannot fly, It is not a bird, It is not a fish, It can swim, It has eight arms, Is it tall?
+
+**describing-2a**
+- Soal: Dengarkan. Hewan mana yang cocok?
+- Terdengar: It looks like a horse, but it has stripes.
+- Jawaban: gambar zebra
+- Pilihan: gambar zebra / gambar cow / gambar elephant / gambar giraffe
+- Petunjuk: Artinya dia mirip kuda, tetapi punya garis-garis.
+
+**describing-2b**
+- Soal: Lihat gambarnya, lalu jawab pertanyaannya.
+- Terdengar: Does it live in the sea?
+- Gambar: cow
+- Jawaban: No, it does not.
+- Pilihan: Yes, it does. / No, it does not.
+- Petunjuk: Artinya apakah dia tinggal di laut? Lihat gambarnya lagi.
+
+**describing-2c**
+- Soal: Dengarkan. Kata apa yang hilang di akhir?
+- Terdengar: A penguin has wings, but it cannot ...
+- Jawaban: fly
+- Pilihan: eat / fly / swim
+- Petunjuk: Artinya penguin punya sayap, tetapi tidak bisa terbang.
+
+### Babak 3
+
+Kenalan: bigger than a dog, smaller than a cat, taller than an elephant, heavier than a cow, It can jump, What am I?
+
+**describing-3a**
+- Soal: Dengarkan. Susun kata-katanya jadi kalimat.
+- Terdengar: The owl has big eyes.
+- Gambar: owl
+- Jawaban: susun eyes. / has / The / owl / big
+- Petunjuk: Artinya burung hantu itu punya mata besar. Dengarkan lagi, lalu cari kata pertamanya.
+
+**describing-3b**
+- Soal: Dengarkan teka-teki ini. Hewan apakah aku?
+- Terdengar: I am small. I can jump. I have long ears. What am I?
+- Jawaban: a rabbit
+- Pilihan: an elephant / a rabbit / an owl
+- Petunjuk: Artinya aku kecil, bisa melompat, dan punya telinga panjang.
+
+**describing-3c**
+- Soal: Dengarkan. Hewan mana yang cocok?
+- Terdengar: It is heavier than a cow.
+- Jawaban: gambar elephant
+- Pilihan: gambar elephant / gambar rabbit / gambar duck / gambar dog
+- Petunjuk: Artinya dia lebih berat dari sapi.
+
+## Introductions
+
+### Babak 1
+
+Kenalan: My name is Rani, What is your name?, I am seven years old, I like cats, I am from Indonesia, Nice to meet you.
+
+**introductions-1a**
+- Soal: Dengarkan. Siapa yang bicara?
+- Terdengar: My name is Rani. I like rabbits.
+- Jawaban: gambar Rani, rabbits
+- Pilihan: gambar Sari, cats / gambar Sari, rabbits / gambar Rani, rabbits / gambar Rani, cats
+- Petunjuk: Artinya namaku Rani. Aku suka kelinci.
+
+**introductions-1b**
+- Soal: Dengarkan. Apa artinya?
+- Terdengar: Nice to meet you.
+- Jawaban: Senang bertemu denganmu.
+- Pilihan: Umurku 7 tahun. / Senang bertemu denganmu. / Aku dari Indonesia.
+- Petunjuk: Ini diucapkan saat baru berkenalan.
+
+**introductions-1c**
+- Soal: Dengarkan. Berapa umurnya?
+- Terdengar: I am nine years old.
+- Jawaban: 9
+- Pilihan: 8 / 9 / 10
+- Petunjuk: Artinya umurku 9 tahun.
+
+### Babak 2
+
+Kenalan: How old are you?, Where are you from?, What do you like?, Who is this?, This is my friend, Nice to meet you, too.
+
+**introductions-2a**
+- Soal: Dengarkan. Apa jawaban yang cocok?
+- Percakapan: Sari: Nice to meet you. / Dimas: (kosong)
+- Jawaban: Nice to meet you, too.
+- Pilihan: This is my friend. / Nice to meet you, too. / I am seven years old.
+- Petunjuk: Sari senang berkenalan. Balas dengan kalimat yang mirip.
+
+**introductions-2b**
+- Soal: Dengarkan jawabannya. Apa pertanyaannya?
+- Percakapan: Sari: (kosong) / Budi: I like cats.
+- Jawaban: What do you like?
+- Pilihan: Where are you from? / What do you like? / What is your name?
+- Petunjuk: Budi menyebut kesukaan. Cari pertanyaan tentang kesukaan.
+
+**introductions-2c**
+- Soal: Dengarkan. Umur Dimas berapa?
+- Terdengar: Hi! I am Dimas. I like dogs. I am nine years old.
+- Jawaban: 9
+- Pilihan: 8 / 9 / 10
+- Petunjuk: Dengarkan angka yang disebut Dimas.
+
+### Babak 3
+
+Kenalan: She is my friend, He is my friend, I have a cat, I do not like dogs.
+
+**introductions-3a**
+- Soal: Dengarkan. Susun kata-katanya jadi kalimat.
+- Terdengar: This is my best friend.
+- Gambar: budi
+- Jawaban: susun friend. / my / This / is / best
+- Petunjuk: Artinya ini sahabatku. Dengarkan lagi, lalu cari kata pertamanya.
+
+**introductions-3b**
+- Soal: Dengarkan. Kata apa yang hilang di akhir?
+- Terdengar: I like dogs, but I do not like ...
+- Jawaban: cats
+- Pilihan: name / cats / seven
+- Petunjuk: Artinya aku suka anjing, tetapi tidak suka kucing.
+
+**introductions-3c**
+- Soal: Dengarkan. Apa warna bola Rani?
+- Terdengar: I am Rani. I have a red car and a blue ball.
+- Jawaban: gambar paint blue
+- Pilihan: gambar paint blue / gambar paint red / gambar paint yellow
+- Petunjuk: Mobilnya merah. Dengarkan lagi warna bolanya.
+
+## Greetings
+
+### Babak 1
+
+Kenalan: Good morning!, Good afternoon!, Good evening!, Good night!, Goodbye!, Thank you!
+
+**greetings-1a**
+- Soal: Dengarkan. Kapan ini diucapkan?
+- Terdengar: Good morning!
+- Jawaban: gambar Good morning!
+- Pilihan: gambar Good afternoon! / gambar Good evening! / gambar Good morning! / gambar Good night!
+- Petunjuk: Artinya selamat pagi.
+
+**greetings-1b**
+- Soal: Lihat gambarnya. Kamu bilang apa?
+- Gambar: morning
+- Jawaban: Good morning!
+- Pilihan: Good morning! / Good night! / Good evening!
+- Petunjuk: Matahari baru terbit. Cari yang artinya selamat pagi.
+
+**greetings-1c**
+- Soal: Dengarkan. Apa artinya?
+- Terdengar: Please help me.
+- Jawaban: Tolong bantu aku.
+- Pilihan: Tolong bantu aku. / Sampai besok! / Maaf!
+- Petunjuk: Ini diucapkan saat butuh bantuan.
+
+### Babak 2
+
+Kenalan: I'm sorry!, Excuse me!, You're welcome!, How are you?, That's okay, Have a nice day!
+
+**greetings-2a**
+- Soal: Temanmu mau ikut lomba. Kamu bilang apa?
+- Jawaban: Good luck!
+- Pilihan: I'm sorry! / Good luck! / Good night!
+- Petunjuk: Cari yang artinya semoga berhasil.
+
+**greetings-2b**
+- Soal: Dengarkan. Apa balasan yang cocok?
+- Percakapan: Sari: Happy birthday, Budi! / Budi: (kosong)
+- Jawaban: Thank you!
+- Pilihan: Excuse me! / Thank you! / Goodbye!
+- Petunjuk: Sari mengucapkan selamat ulang tahun. Budi harus berterima kasih.
+
+**greetings-2c**
+- Soal: Dengarkan. Apa artinya?
+- Terdengar: Have a nice day!
+- Jawaban: Semoga harimu menyenangkan!
+- Pilihan: Semoga harimu menyenangkan! / Sampai nanti! / Aku baik, terima kasih.
+- Petunjuk: Ini harapan baik untuk hari ini.
+
+### Babak 3
+
+Kenalan: I'm fine, too, Sleep well!, Yes, of course!, Come in!
+
+**greetings-3a**
+- Soal: Dengarkan. Susun kata-katanya jadi kalimat.
+- Terdengar: Can you help me, please?
+- Gambar: budi
+- Jawaban: susun please? / help / Can / you / me,
+- Petunjuk: Artinya bisa tolong bantu aku? Dengarkan lagi, lalu cari kata pertamanya.
+
+**greetings-3b**
+- Soal: Dengarkan. Kata apa yang hilang di akhir?
+- Terdengar: The sun is up! Good ...
+- Jawaban: morning
+- Pilihan: evening / morning / night
+- Petunjuk: Artinya matahari sudah terbit, selamat pagi.
+
+**greetings-3c**
+- Soal: Dengarkan percakapan ini. Apa kalimat berikutnya?
+- Percakapan: Budi: I'm sorry, I am late. / Grandmother: (kosong)
+- Jawaban: That's okay. Come in!
+- Pilihan: Happy birthday! / That's okay. Come in! / Good luck! Goodbye!
+- Petunjuk: Budi minta maaf. Nenek tidak marah dan menyuruh masuk.
+
+## Shapes
+
+### Babak 1
+
+Kenalan: circle, triangle, square, star, rectangle, oval.
+
+**shapes-1a**
+- Soal: Dengarkan. Mana bentuknya?
+- Terdengar: a big yellow circle
+- Jawaban: lingkaran kuning besar
+- Pilihan: lingkaran merah besar / persegi kuning besar / lingkaran kuning besar / lingkaran kuning kecil
+- Petunjuk: Artinya lingkaran kuning yang besar.
+
+**shapes-1b**
+- Soal: Lihat bendanya, lalu jawab pertanyaannya.
+- Terdengar: What shape is it?
+- Gambar: cermin
+- Jawaban: It is an oval.
+- Pilihan: It is a pentagon. / It is an oval. / It is a star.
+- Petunjuk: Cari yang artinya oval.
+
+**shapes-1c**
+- Soal: Dengarkan. Kumpulkan semua bentuk yang disebut.
+- Terdengar: Find all the ovals.
+- Jawaban: 3 bentuk yang disebut (dari 7 bentuk)
+- Petunjuk: Artinya cari semua oval.
+
+### Babak 2
+
+Kenalan: three sides, four sides, five points, no corners, pentagon, How many?
+
+**shapes-2a**
+- Soal: Dengarkan. Bentuk mana yang cocok?
+- Terdengar: It has five points. We see it in the sky.
+- Jawaban: bintang biru besar
+- Pilihan: persegi kuning besar / segitiga merah besar / bintang biru besar / lingkaran hijau besar
+- Petunjuk: Artinya punya 5 ujung dan ada di langit.
+
+**shapes-2b**
+- Soal: Dengarkan, lalu hitung bentuk yang disebut.
+- Terdengar: How many circles are there?
+- Gambar: lingkaran, persegi, bintang, lingkaran, bintang, bintang, persegi, persegi
+- Jawaban: 2
+- Pilihan: 1 / 2 / 3
+- Petunjuk: Artinya ada berapa lingkaran?
+
+**shapes-2c**
+- Soal: Lihat bentuknya. Kalimat mana yang cocok?
+- Gambar: persegi panjang biru
+- Jawaban: It is a blue rectangle.
+- Pilihan: It is a blue square. / It is a blue rectangle. / It is a yellow rectangle.
+- Petunjuk: Cari yang artinya persegi panjang biru.
+
+### Babak 3
+
+Kenalan: What comes next?, I see a circle, red triangles, blue squares.
+
+**shapes-3a**
+- Soal: Dengarkan. Susun kata-katanya jadi kalimat.
+- Terdengar: A circle has no corners.
+- Gambar: lingkaran hijau
+- Jawaban: susun corners. / has / A / circle / no
+- Petunjuk: Artinya lingkaran tidak punya sudut. Dengarkan lagi, lalu cari kata pertamanya.
+
+**shapes-3b**
+- Soal: Lihat polanya, lalu jawab pertanyaannya.
+- Terdengar: What comes next?
+- Gambar: persegi panjang, persegi, persegi panjang, persegi, persegi panjang, (kosong)
+- Jawaban: a square
+- Pilihan: a rectangle / a square / a star
+- Petunjuk: Artinya apa yang berikutnya? Sebut bentuknya satu per satu dari kiri.
+
+**shapes-3c**
+- Soal: Dengarkan. Kumpulkan yang warna dan bentuknya cocok.
+- Terdengar: Find all the yellow circles.
+- Jawaban: 3 bentuk yang disebut (dari 7 bentuk)
+- Petunjuk: Artinya cari semua lingkaran kuning.
+
+## Family
+
+### Babak 1
+
+Kenalan: mother, father, sister, brother, grandmother, grandfather.
+
+**family-1a**
+- Soal: Dengarkan. Siapa yang dikenalkan?
+- Terdengar: This is my brother.
+- Jawaban: gambar brother
+- Pilihan: gambar grandfather / gambar brother / gambar sister / gambar father
+- Petunjuk: Artinya saudara laki-laki.
+
+**family-1b**
+- Soal: Ini saudara laki-laki. Apa bahasa Inggrisnya?
+- Gambar: brother
+- Jawaban: brother
+- Pilihan: grandfather / brother / father
+- Petunjuk: Dengarkan setiap kartu. Cari yang artinya saudara laki-laki.
+
+**family-1c**
+- Soal: Dengarkan. Kumpulkan semua orang yang cocok.
+- Terdengar: He is in my family.
+- Jawaban: brother, grandfather, father (dari 6 gambar)
+- Petunjuk: Artinya dia keluargaku. Kata pertamanya khusus untuk laki-laki.
+
+### Babak 2
+
+Kenalan: baby, my mother's mother, my father's father, He is old, She is young, I have two sisters.
+
+**family-2a**
+- Soal: Dengarkan. Siapa orang ini?
+- Terdengar: He is a boy. My father is his father, too.
+- Jawaban: gambar brother
+- Pilihan: gambar brother / gambar grandfather / gambar father / gambar sister
+- Petunjuk: Artinya dia anak laki-laki, dan ayahku juga ayahnya.
+
+**family-2b**
+- Soal: Lihat gambarnya. Kalimat mana yang cocok?
+- Gambar: grandfather
+- Jawaban: This is my grandfather. He is old.
+- Pilihan: This is my grandfather. He is old. / This is my father. He is kind. / This is my grandmother. She is old.
+- Petunjuk: Cari yang artinya ini kakekku, dia sudah tua.
+
+**family-2c**
+- Soal: Dengarkan. Umur saudara laki-lakinya berapa?
+- Terdengar: My sister is five. My brother is nine.
+- Jawaban: 9
+- Pilihan: 8 / 9 / 10
+- Petunjuk: Saudara laki-lakinya disebut di kalimat kedua.
+
+### Babak 3
+
+Kenalan: aunt, uncle, cousin, my uncle's son.
+
+**family-3a**
+- Soal: Dengarkan. Susun kata-katanya jadi kalimat.
+- Terdengar: I have one brother.
+- Gambar: brother
+- Jawaban: susun brother. / one / I / have
+- Petunjuk: Artinya aku punya 1 saudara laki-laki. Dengarkan lagi, lalu cari kata pertamanya.
+
+**family-3b**
+- Soal: Dengarkan. Kata apa yang hilang di akhir?
+- Terdengar: My mother's brother is my ...
+- Jawaban: uncle
+- Pilihan: grandmother / uncle / aunt
+- Petunjuk: Artinya saudara laki-laki ibuku adalah pamanku.
+
+**family-3c**
+- Soal: Dengarkan. Ada berapa orang di keluarganya?
+- Terdengar: There are five people in my family. My father is tall, but my brother is taller.
+- Jawaban: 5
+- Pilihan: 4 / 5 / 6
+- Petunjuk: Dengarkan angka di kalimat pertama.

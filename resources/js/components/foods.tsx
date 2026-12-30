@@ -204,4 +204,275 @@ export const FOODS: Record<FoodName, ReactNode> = {
             />
         </>
     ),
+    mangga: (
+        <>
+            <path
+                d="M74 14c30 6 42 34 34 60-8 28-36 42-64 36-24-5-36-24-30-42 5-14 18-16 28-26 10-9 16-31 32-28Z"
+                fill="#ffb01f"
+            />
+            <path d="M88 20c20 11 27 33 20 54-8 28-36 42-64 36-6-1-11-3-15-6 42 2 70-34 59-84Z" fill="#f08a1c" />
+            <path d="M42 42c10-9 16-31 32-28 10 2 18 6 24 13-20-4-36 4-56 15Z" fill="#ec6a3a" />
+            <path d="M74 16c0-5 2-8 5-12" stroke="#7a4a2b" strokeWidth="6" strokeLinecap="round" fill="none" />
+            <path d="M72 14C60 2 42 4 34 14c12 8 28 8 38 0Z" fill={LEAF} />
+            <path
+                d="M26 74c1-6 5-10 11-13"
+                stroke="#fff"
+                strokeWidth="7"
+                strokeLinecap="round"
+                fill="none"
+                opacity=".7"
+            />
+        </>
+    ),
+    alpukat: (
+        <>
+            <path
+                d="M60 4c16 0 22 14 26 32 4 14 18 24 18 44 0 22-20 36-44 36S16 102 16 80c0-20 14-30 18-44C38 18 44 4 60 4Z"
+                fill="#2f6b34"
+            />
+            <path
+                d="M60 13c10 0 14 11 18 27 4 14 17 24 17 40 0 17-16 27-35 27S25 97 25 80c0-16 13-26 17-40 4-16 8-27 18-27Z"
+                fill="#a9cf5a"
+            />
+            <path
+                d="M60 22c6 0 9 9 12 22 4 14 15 22 15 36 0 12-12 19-27 19s-27-7-27-19c0-14 11-22 15-36 3-13 6-22 12-22Z"
+                fill="#eef2a8"
+            />
+            <circle cx="60" cy="76" r="18" fill="#8a5a3b" />
+            <path d="M50 74c1-5 4-8 8-9" stroke="#c99a72" strokeWidth="5" strokeLinecap="round" fill="none" />
+        </>
+    ),
+    anggur: (
+        <>
+            <path d="M60 30c0-10 2-18 8-26" stroke="#7a4a2b" strokeWidth="6" strokeLinecap="round" fill="none" />
+            <path d="M60 24C48 6 26 8 18 20c8 4 8 12 16 14 10 3 20-2 26-10Z" fill={LEAF} />
+            <g fill="#7d3fa8">
+                <circle cx="32" cy="46" r="15" />
+                <circle cx="60" cy="42" r="15" />
+                <circle cx="88" cy="46" r="15" />
+                <circle cx="46" cy="68" r="15" />
+                <circle cx="74" cy="68" r="15" />
+                <circle cx="60" cy="92" r="15" />
+            </g>
+            <g fill="none" stroke="#5f2b85" strokeWidth="3">
+                <circle cx="32" cy="46" r="13.500" />
+                <circle cx="60" cy="42" r="13.500" />
+                <circle cx="88" cy="46" r="13.500" />
+                <circle cx="46" cy="68" r="13.500" />
+                <circle cx="74" cy="68" r="13.500" />
+                <circle cx="60" cy="92" r="13.500" />
+            </g>
+            <path
+                d="M27 41h.1M55 37h.1M83 41h.1M41 63h.1M69 63h.1M55 87h.1"
+                stroke="#d9b3f0"
+                strokeWidth="7"
+                strokeLinecap="round"
+            />
+        </>
+    ),
+    nasi: (
+        <>
+            <path d="M22 54c0-22 16-38 38-38s38 16 38 38Z" fill="#fff" />
+            <path d="M22 54c0-5 1-10 3-15 6 8 14 4 20 9 8 6 16-4 24 1 8 4 14-2 22-13 5 5 7 11 7 18Z" fill="#e3e9f0" />
+            <path
+                d="m44 30 5-3m12 0 6 1m9 9 5 3m-41 4 6-2m14-2 6 2"
+                stroke="#cbd5e0"
+                strokeWidth="4"
+                strokeLinecap="round"
+            />
+            <path d="M8 54h104c0 26-14 44-32 50H40C22 98 8 80 8 54Z" fill="#1c7fc0" />
+            <path d="M12 68c30 8 66 8 96 0-1 5-3 9-5 13-28 6-58 6-86 0-2-4-4-8-5-13Z" fill="#fff" />
+            <path d="M42 104h36v8H42Z" fill="#14609a" />
+        </>
+    ),
+    telur: (
+        <>
+            <path d="M60 6c24 0 42 36 42 62 0 28-18 46-42 46S18 96 18 68C18 42 36 6 60 6Z" fill="#f0b98a" />
+            <path d="M80 18c13 13 22 34 22 50 0 28-18 46-42 46-8 0-15-2-21-6 36-4 54-42 41-90Z" fill="#dd9c68" />
+            <path
+                d="M34 60c1-14 7-25 14-31"
+                stroke="#fff"
+                strokeWidth="8"
+                strokeLinecap="round"
+                fill="none"
+                opacity=".75"
+            />
+        </>
+    ),
+    keju: (
+        <>
+            <path d="M6 58 78 20c18 4 32 18 36 38Z" fill="#ffe07a" />
+            <path d="M6 58h108v42c0 3-2 5-5 5H11c-3 0-5-2-5-5Z" fill="#ffc423" />
+            <g fill="#e09a12">
+                <circle cx="32" cy="80" r="10" />
+                <circle cx="66" cy="74" r="7" />
+                <circle cx="92" cy="88" r="9" />
+                <path d="M52 105a9 9 0 0 1 18 0ZM114 64v14a7 7 0 0 1 0-14Z" />
+            </g>
+            <ellipse cx="78" cy="40" rx="9" ry="5" fill="#f2bf3e" />
+        </>
+    ),
+    es_krim: (
+        <>
+            <path d="M34 60h52L62 116c-1 2-3 2-4 0Z" fill="#e0a054" />
+            <path
+                d="m42 78 26 26M52 62l28 28M78 62 48 94M62 62 40 80"
+                stroke="#b9782f"
+                strokeWidth="4"
+                strokeLinecap="round"
+            />
+            <circle cx="42" cy="46" r="21" fill="#fff0c9" />
+            <circle cx="78" cy="46" r="21" fill="#7a4a2b" />
+            <circle cx="60" cy="27" r="22" fill="#ff8fb8" />
+            <path
+                d="M24 56c0-6 72-6 72 0 0 8-8 10-11 5-3 6-10 6-13 1-3 6-10 6-13 0-3 6-10 5-13-1-4 6-22 4-22-5Z"
+                fill="#fff0c9"
+            />
+            <path
+                d="M46 24c1-6 5-10 10-11"
+                stroke="#fff"
+                strokeWidth="5"
+                strokeLinecap="round"
+                fill="none"
+                opacity=".8"
+            />
+            <circle cx="66" cy="7" r="6" fill="#e8402c" />
+        </>
+    ),
+    cokelat: (
+        <>
+            <path d="M28 6h64c3 0 5 2 5 5v70H23V11c0-3 2-5 5-5Z" fill="#6b3b22" />
+            <path d="M30 13h26v20H30Zm34 0h26v20H64ZM30 41h26v20H30Zm34 0h26v20H64Z" fill="#8a5232" />
+            <path
+                d="M30 13h26l-5 5H35v10l-5 5Zm34 0h26l-5 5H69v10l-5 5ZM30 41h26l-5 5H35v10l-5 5Zm34 0h26l-5 5H69v10l-5 5Z"
+                fill="#a96b45"
+            />
+            <path d="m20 66 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7v46c0 2-2 4-4 4H24c-2 0-4-2-4-4Z" fill="#e8402c" />
+            <path d="M20 86h80v14H20Z" fill="#ffc933" />
+        </>
+    ),
+    popcorn: (
+        <>
+            <g fill="#fff3cf">
+                <circle cx="34" cy="38" r="14" />
+                <circle cx="52" cy="24" r="15" />
+                <circle cx="74" cy="26" r="15" />
+                <circle cx="90" cy="40" r="13" />
+                <circle cx="62" cy="42" r="16" />
+            </g>
+            <g fill="#ffd257">
+                <circle cx="32" cy="40" r="5" />
+                <circle cx="53" cy="22" r="5" />
+                <circle cx="77" cy="25" r="5" />
+                <circle cx="66" cy="40" r="5" />
+                <circle cx="91" cy="41" r="4" />
+            </g>
+            <path d="M18 48h84l-12 64c0 2-2 4-4 4H34c-2 0-4-2-4-4Z" fill="#fff" />
+            <path
+                d="M18 48h14l8 68h-6c-2 0-4-2-4-4Zm28 0h12l1 68h-8Zm26 0h12l-6 68h-9Zm26 0h4l-12 64c0 2-2 4-4 4h-2Z"
+                fill="#e8402c"
+            />
+        </>
+    ),
+    kentang: (
+        <>
+            <path d="M20 40c16-26 48-34 72-20 20 12 26 40 12 62-12 20-40 32-64 24C14 98 6 64 20 40Z" fill="#d9a566" />
+            <path d="M100 26c14 14 16 38 4 56-12 20-40 32-64 24-6-2-11-5-15-9 42 6 80-26 75-71Z" fill="#bf8848" />
+            <path
+                d="M38 46c3 3 7 3 10 0m22-12c3 3 7 3 10 0M34 74c3 3 7 3 10 0m16-14c3 3 7 3 10 0m-4 24c3 3 7 3 10 0"
+                stroke="#8f5f2c"
+                strokeWidth="5"
+                strokeLinecap="round"
+                fill="none"
+            />
+        </>
+    ),
+    cabai: (
+        <>
+            <path
+                d="M70 26c20-4 34 10 32 30-4 34-44 60-84 58-4 0-5-5-1-6 26-8 34-26 38-46 3-18 4-33 15-36Z"
+                fill="#e2281f"
+            />
+            <path d="M100 42c1 4 2 9 2 14-4 34-44 60-84 58h-2c44-6 78-34 84-72Z" fill="#b81a14" />
+            <path d="M58 34c2-14 14-20 26-16 12 3 18 12 17 22-8-6-14-6-20-2-6-6-14-8-23-4Z" fill={LEAF} />
+            <path d="M82 18c-2-8 2-12 10-14" stroke={LEAF_DARK} strokeWidth="7" strokeLinecap="round" fill="none" />
+            <path
+                d="M66 48c-1 12-4 22-9 31"
+                stroke="#fff"
+                strokeWidth="6"
+                strokeLinecap="round"
+                fill="none"
+                opacity=".65"
+            />
+        </>
+    ),
+    kacang_tanah: (
+        <>
+            <path
+                d="M74 8c22-6 42 10 38 32-3 16-16 18-20 28-5 12 0 24-14 38-16 16-46 12-56-8-9-20 2-40 20-46 12-4 16-8 18-20 2-12 4-21 14-24Z"
+                fill="#dba765"
+            />
+            <path
+                d="M108 22c4 5 5 11 4 18-3 16-16 18-20 28-5 12 0 24-14 38-13 13-34 13-47 3 22 0 37-13 41-35 4-24 30-22 36-52Z"
+                fill="#c08a48"
+            />
+            <path
+                d="M76 24c-2 6-1 12 2 17m18-15c-1 6-4 11-9 14M36 66c2 6 5 10 10 13m10-21c-1 6 0 11 4 15M34 88c5 4 10 6 16 6"
+                stroke="#8f5f2c"
+                strokeWidth="4"
+                strokeLinecap="round"
+                fill="none"
+            />
+        </>
+    ),
+    durian: (
+        <>
+            <path d="M60 20V6" stroke="#7a4a2b" strokeWidth="9" strokeLinecap="round" />
+            <path
+                d="m60 12 8 9 11-6 4 11 13-1 0 12 12 4-4 11 10 8-8 9 6 11-11 5 2 12-12 1-3 11-11-3-7 9-10-6-10 6-7-9-11 3-3-11-12-1 2-12-11-5 6-11-8-9 10-8-4-11 12-4 0-12 13 1 4-11 11 6Z"
+                fill="#8a9a2c"
+                strokeLinejoin="round"
+            />
+            <path
+                d="m38 40 6-9 6 9Zm24-3 6-9 6 9ZM28 62l6-9 6 9Zm22-3 6-9 6 9Zm24 3 6-9 6 9ZM36 84l6-9 6 9Zm24-2 6-9 6 9Zm22-1 5-8 5 8ZM50 100l5-8 5 8Z"
+                fill="#c3cf57"
+            />
+        </>
+    ),
+    buah_naga: (
+        <>
+            <path d="M60 12c26 0 42 24 42 52s-18 48-42 48-42-20-42-48 16-52 42-52Z" fill="#e2357a" />
+            <path d="M84 22c12 9 18 25 18 42 0 28-18 48-42 48-8 0-15-2-21-6 36 0 56-38 45-84Z" fill="#b81f5c" />
+            <path
+                d="M60 14C52 8 48 4 48 0c8 0 12 4 14 10 4-6 8-9 15-9-1 7-6 12-17 13ZM24 44C12 42 6 34 6 26c10 2 18 8 18 18Zm72 0c12-2 18-10 18-18-10 2-18 8-18 18ZM20 78C10 80 2 74 0 66c10-2 18 2 20 12Zm80 0c10 2 18-4 20-12-10-2-18 2-20 12Z"
+                fill="#7cc65f"
+            />
+            <path
+                d="M46 46c-8-4-10-12-8-20 8 4 12 10 8 20Zm28 0c8-4 10-12 8-20-8 4-12 10-8 20ZM60 70c-8-6-9-14-4-24 8 6 10 14 4 24Zm-24 14c-8-4-11-12-8-20 8 4 12 11 8 20Zm48 0c8-4 11-12 8-20-8 4-12 11-8 20ZM60 104c-8-6-9-13-4-22 8 6 10 13 4 22Z"
+                fill="#a5dc90"
+            />
+        </>
+    ),
+    pepaya: (
+        <>
+            <path
+                d="M60 4c14 0 18 16 24 30 8 18 20 28 20 48 0 20-18 34-44 34S16 102 16 82c0-20 12-30 20-48C42 20 46 4 60 4Z"
+                fill="#6fae3e"
+            />
+            <path
+                d="M60 11c9 0 13 13 18 26 8 18 19 27 19 45 0 16-15 27-37 27S23 98 23 82c0-18 11-27 19-45 5-13 9-26 18-26Z"
+                fill="#ff9a3d"
+            />
+            <path
+                d="M60 36c6 0 8 10 12 20 5 11 10 16 10 25 0 10-9 17-22 17s-22-7-22-17c0-9 5-14 10-25 4-10 6-20 12-20Z"
+                fill="#ffc27a"
+            />
+            <path
+                d="M59 48h.1M54 60h.1M65 60h.1M59 70h.1M49 74h.1M70 74h.1M47 86h.1M59 83h.1M72 86h.1M54 93h.1M65 93h.1"
+                stroke="#2b2320"
+                strokeWidth="8.500"
+                strokeLinecap="round"
+            />
+        </>
+    ),
 };

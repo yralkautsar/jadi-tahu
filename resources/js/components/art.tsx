@@ -181,6 +181,8 @@ export const SHAPE_WORDS: Record<ShapeName, string> = {
     persegi: 'persegi',
     persegi_panjang: 'persegi panjang',
     segi_lima: 'segi lima',
+    bintang: 'bintang',
+    oval: 'oval',
 };
 
 export const SHAPE_COLORS = ['#e8402c', '#1c7fc0', '#ffb300', '#2f9e4f'];
@@ -192,6 +194,8 @@ const SHAPES: Record<ShapeName, ReactNode> = {
     persegi: <path d="M8 8h48v48H8Z" />,
     persegi_panjang: <path d="M3 17h58v30H3Z" />,
     segi_lima: <path d="m32 5 28 20-11 33H15L4 25Z" />,
+    bintang: <path d="m32 4 8.500 18.500 20 2.500-15 13.500 4 20L32 48.500 14.500 58.500l4-20-15-13.500 20-2.500Z" />,
+    oval: <ellipse cx="32" cy="32" rx="29" ry="18" />,
 };
 
 export function ShapeArt({ shape, color, className }: { shape: ShapeName; color: number; className?: string }) {
@@ -248,6 +252,20 @@ const OBJECTS: Record<ObjectName, ReactNode> = {
             <path d="M8 8h104v104H8Z" fill="#5bb8f0" stroke={INK} strokeWidth="4" />
             <path d="M60 24 96 60 60 96 24 60Z" fill="#fff" />
             <circle cx="60" cy="60" r="13" fill="#ffc933" />
+        </>
+    ),
+    pintu: (
+        <>
+            <path d="M28 4h64v112H28Z" fill="#a8652f" stroke={INK} strokeWidth="4" />
+            <path d="M40 18h40v34H40Zm0 48h40v36H40Z" fill="#c98a4f" />
+            <circle cx="84" cy="62" r="5" fill="#ffc933" />
+        </>
+    ),
+    cermin: (
+        <>
+            <ellipse cx="60" cy="60" rx="38" ry="55" fill="#d99a2b" stroke={INK} strokeWidth="4" />
+            <ellipse cx="60" cy="60" rx="28" ry="45" fill="#cdeaf6" />
+            <path d="m46 60 22-26M52 78l26-31" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
         </>
     ),
 };

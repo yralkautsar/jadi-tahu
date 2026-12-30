@@ -32,6 +32,14 @@ fn right(question: &Question) -> Value {
         Interaction::Gather { pictures, .. } => {
             json!({ "placed": (0..pictures.len()).filter(|index| pictures[*index].belongs).collect::<Vec<_>>() })
         }
+        Interaction::Arrange { words, sentence } => {
+            let mut left: Vec<usize> = (0..words.len()).collect();
+            let placed: Vec<usize> = sentence
+                .split(' ')
+                .map(|word| left.remove(left.iter().position(|index| words[*index] == word).unwrap()))
+                .collect();
+            json!({ "placed": placed })
+        }
     }
 }
 
@@ -254,12 +262,51 @@ async fn malformed_answers_and_unknown_topics_are_refused(app: Application) -> l
             .assert_unprocessable();
     }
 
-    for path in ["fisika/1", "menghitung/0", "menghitung/4"] {
+    for path in ["fisika/1", "animals/1", "menghitung/0", "menghitung/4"] {
         app.post(format!("/main/{}/{path}", child.id))
             .acting_as(&user)
             .await
             .assert_not_found();
     }
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_retired_topic_keeps_its_sticker_and_asks_nothing(app: Application) -> laravel::Result<()> {
+    let (user, child) = family().await?;
+    let finished = create!(QuizSession {
+        child_id: child.id,
+        topic: Topic::Animals,
+        level: 1,
+        finished_at: Some(laravel::now()),
+    })
+    .await?;
+    create!(QuizSession {
+        child_id: child.id,
+        topic: Topic::Numbers,
+        level: 1,
+        finished_at: None,
+    })
+    .await?;
+
+    app.get(format!("/main/{}", child.id))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .has_count("topics", 10)
+        .equals("keptStickers", 1);
+    app.get(format!("/main/{}/stiker", child.id))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .has_count("slots", 31)
+        .equals("slots.15.topic", "animals")
+        .equals("slots.15.retired", true);
+    app.get(format!("/kuis/{}", finished.id))
+        .acting_as(&user)
+        .await
+        .assert_not_found();
 
     Ok(())
 }

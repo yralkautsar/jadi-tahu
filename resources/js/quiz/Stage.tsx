@@ -3,21 +3,32 @@ import { useState } from 'react';
 import { PictureArt } from '@/components/things';
 import { ITEM_WORDS, ItemArt, ObjectArt, ShapeArt } from '@/components/art';
 import { sound } from '@/lib/sound';
-import { countAloud } from '@/lib/spoken';
+import { countAloud, english } from '@/lib/spoken';
 import { speak } from '@/lib/speech';
-import type { Cell, Group, Scene } from '@/types';
+import type { Cell, Group, Line, Scene } from '@/types';
 
 interface Counted {
     key: string;
     worth: number;
 }
 
+interface StageProps {
+    scene: Scene;
+    inEnglish: boolean;
+    /** The line that belongs in the empty speech bubble, once the child has found it. */
+    found: string | null;
+}
+
 /** The picture a question is about. Touching an object pins its count on it, so counting stays visible. */
-export function Stage({ scene, inEnglish }: { scene: Scene; inEnglish: boolean }) {
+export function Stage({ scene, inEnglish, found }: StageProps) {
     const [counted, setCounted] = useState<Counted[]>([]);
 
     if (scene.kind === 'none') {
         return null;
+    }
+
+    if (scene.kind === 'talk') {
+        return <Talk lines={scene.lines} found={found} />;
     }
 
     if (scene.kind === 'sequence') {
@@ -33,9 +44,9 @@ export function Stage({ scene, inEnglish }: { scene: Scene; inEnglish: boolean }
             <Panel>
                 <div className="flex justify-center">
                     {scene.kind === 'shape' ? (
-                        <ShapeArt shape={scene.shape} color={1} className="size-44 sm:size-52" />
+                        <ShapeArt shape={scene.shape} color={scene.color ?? 1} className="size-32 sm:size-40" />
                     ) : scene.kind === 'object' ? (
-                        <ObjectArt name={scene.name} className="size-44 sm:size-52" />
+                        <ObjectArt name={scene.name} className="size-28 sm:size-40" />
                     ) : (
                         <PictureArt picture={scene.picture} className="size-32 sm:size-40" />
                     )}
@@ -81,6 +92,43 @@ export function Stage({ scene, inEnglish }: { scene: Scene; inEnglish: boolean }
                 ))}
             </div>
         </Panel>
+    );
+}
+
+/** People who take turns to speak. A touched bubble says its line again. */
+function Talk({ lines, found }: { lines: Line[]; found: string | null }) {
+    return (
+        <ol className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+            {lines.map(({ who, text }, index) => {
+                const line = text ?? found;
+                const isRight = who !== lines[0]?.who;
+
+                return (
+                    <li key={index} className={`flex items-end gap-2 sm:gap-3 ${isRight ? 'flex-row-reverse' : ''}`}>
+                        <PictureArt
+                            picture={{ thing: who, paint: null, small: false }}
+                            className="size-16 shrink-0 sm:size-22"
+                        />
+                        {line === null ? (
+                            <span className="flex min-h-14 min-w-28 items-center justify-center rounded-kartu border-4 border-dashed border-tinta bg-white/70 px-5 font-display text-3xl font-extrabold">
+                                ?
+                            </span>
+                        ) : (
+                            <button
+                                type="button"
+                                lang="en"
+                                onClick={() => speak(english(line))}
+                                className={`min-h-14 rounded-kartu border-4 bg-white px-5 py-2 text-left font-display text-xl leading-tight font-bold transition-transform active:scale-95 sm:text-3xl ${
+                                    text === null ? 'animate-muncul border-jalan' : 'border-white'
+                                } ${isRight ? 'rounded-br-none' : 'rounded-bl-none'}`}
+                            >
+                                {line}
+                            </button>
+                        )}
+                    </li>
+                );
+            })}
+        </ol>
     );
 }
 

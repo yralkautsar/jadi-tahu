@@ -6,10 +6,19 @@ Tulis perubahan baru di "Belum dirilis". Saat dirilis, ganti judulnya dengan nom
 
 ## Belum dirilis
 
+Belum ada.
+
+## 1.3.0 (30 Desember 2026)
+
 ### Ditambah
+- Lima topik Bahasa Inggris yang lebih sulit: Describing Animals, Introductions, Greetings, Shapes, dan Family. Masing-masing 3 babak dengan 3 jenis soal.
+- Bentuk soal baru: menyusun kata jadi kalimat, melengkapi percakapan, dan memilih arti.
+- 15 stiker makanan baru.
 - `CHANGELOG.md` dan `docs/schema.md`.
 
 ### Diubah
+- Topik Animals, Colors, Numbers, dan Describing Animals yang lama tidak bisa dimainkan lagi. Stiker yang sudah didapat tetap ada di album, dan hasilnya tetap ada di laporan orang tua.
+- Gambar soal berdampingan dengan teksnya, supaya jawaban terlihat tanpa menggulir di tablet.
 - `docs/architecture.md`, `docs/design.md`, dan `AGENTS.md` disesuaikan dengan pelajaran Bahasa Inggris.
 
 ## 1.2.0 (29 Desember 2026)

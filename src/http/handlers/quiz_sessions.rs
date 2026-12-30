@@ -12,7 +12,11 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     Params((child_id, topic, level)): Params<(i64, String, i16)>,
 ) -> laravel::Result<Redirect> {
-    let topic: Topic = topic.parse().ok().or_abort(404)?;
+    let topic: Topic = topic
+        .parse()
+        .ok()
+        .filter(|topic: &Topic| !topic.is_retired())
+        .or_abort(404)?;
     let child = Child::owned_by(&user, child_id).await?;
 
     if !LEVELS.contains(&level) {
@@ -77,6 +81,11 @@ pub async fn show(
 ) -> laravel::Result<Page> {
     let session = QuizSession::find_or_fail(id).await?;
     let child = Child::owned_by(&user, session.child_id).await?;
+
+    if session.topic.is_retired() {
+        laravel::abort!(404);
+    }
+
     let progress = Progress::of(&session).await?;
 
     let is_replay = QuizSession::query()

@@ -68,7 +68,7 @@ Satu baris per babak yang dimainkan. Mengulang babak membuat baris baru.
 | Kolom | Tipe | Catatan |
 |---|---|---|
 | `child_id` | bigint | index gabungan dengan `topic` |
-| `topic` | varchar(40) | slug dari `Topic` di `src/quiz/question.rs`, misalnya `menghitung` atau `describing-animals` |
+| `topic` | varchar(40) | slug dari `Topic` di `src/quiz/question.rs`, misalnya `menghitung` atau `greetings`. `animals`, `colors`, `numbers`, dan `describing-animals` sudah pensiun, tetapi barisnya tetap dipakai untuk stiker dan laporan. |
 | `level` | smallint | nomor babak, 1 sampai 3 |
 | `finished_at` | timestamp | kosong selama babak belum selesai |
 
@@ -93,16 +93,17 @@ Satu baris per soal yang pernah tampil. Baris berikutnya dibuat setelah soal sek
 
 ```json
 {
-  "template": "animals-1a",
-  "prompt": "Dengarkan. Mana gambarnya?",
-  "hint": "Artinya ikan.",
-  "listen": "fish",
+  "template": "describing-1a",
+  "prompt": "Dengarkan. Hewan mana yang cocok?",
+  "hint": "Artinya dia besar dan punya belalai panjang.",
+  "listen": "It is big. It has a long trunk.",
+  "after": null,
   "scene": { "kind": "none" },
   "interaction": {
     "kind": "choice",
     "cards": [
-      { "kind": "picture", "picture": { "thing": "duck", "paint": null, "small": false }, "word": "duck" },
-      { "kind": "picture", "picture": { "thing": "fish", "paint": null, "small": false }, "word": "fish" }
+      { "kind": "picture", "picture": { "thing": "giraffe", "paint": null, "small": false, "with": null }, "word": "giraffe" },
+      { "kind": "picture", "picture": { "thing": "elephant", "paint": null, "small": false, "with": null }, "word": "elephant" }
     ],
     "correct": 1
   }
@@ -113,10 +114,11 @@ Contoh ini dipotong jadi dua kartu.
 
 | Bagian | Nilai |
 |---|---|
-| `template` | topik, tingkat, lalu `a` atau `b` |
+| `template` | topik, tingkat, lalu `a`, `b`, atau `c` |
 | `listen` | teks Inggris yang dibacakan. `null` di Matematika. |
-| `scene.kind` | `none`, `groups`, `rows`, `sequence`, `shape`, `object`, `picture` |
-| `interaction.kind` | `choice`, `fill`, `sort`, `gather` |
+| `after` | teks Inggris yang dibacakan setelah jawabannya benar, kalau berbeda dari `listen` |
+| `scene.kind` | `none`, `groups`, `rows`, `sequence`, `shape`, `object`, `picture`, `talk` |
+| `interaction.kind` | `choice`, `fill`, `sort`, `gather`, `arrange` |
 
 Soal lama harus tetap bisa dibaca setelah kode berubah. Field baru butuh `#[serde(default)]`, dan nama yang diganti butuh `#[serde(alias = "...")]`.
 

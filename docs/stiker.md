@@ -26,6 +26,28 @@ Setiap fakta dicek ke sumber ini. Stiker baru harus ditambahkan ke tabel ini jug
 
 | Babak | Makanan | Yang dicek | Sumber |
 |---|---|---|---|
+| Describing Animals 1 | Mangga | satu famili dengan mete | https://www.scientificamerican.com/article/what-do-cashews-mangos-and-poison-ivy-have-in-common/, https://ask.ifas.ufl.edu/en/topics/anacardiaceae |
+| Describing Animals 2 | Alpukat | tidak matang di pohon, lunak setelah dipetik | https://ucanr.edu/node/125618 |
+| Describing Animals 3 | Anggur | kismis adalah anggur kering | https://www.agmrc.org/commodities-products/fruits/raisins |
+| Introductions 1 | Nasi | padi termasuk rumput, banyak ditanam di sawah tergenang | https://milnepublishing.geneseo.edu/botany/chapter/rice/, https://education.nationalgeographic.org/resource/grain/ |
+| Introductions 2 | Telur | kulitnya punya ribuan pori yang dilewati udara | https://annex.exploratorium.edu/cooking/eggs/eggcomposition.html |
+| Introductions 3 | Keju | sekitar 10 kg susu untuk 1 kg keju | https://pubs.nmsu.edu/_e/E216/ |
+| Greetings 1 | Es krim | 30 sampai 50% isinya udara | https://www.acs.org/content/dam/acsorg/education/resources/highschool/chemmatters/documents/ice-cream-and-chemistry.pdf |
+| Greetings 2 | Cokelat | dari biji pohon kakao, bijinya di dalam buah | https://csmonitor.com/1999/0914/p18s1.html |
+| Greetings 3 | Popcorn | air di dalam biji jadi uap, lalu biji meletus | https://www.scientificamerican.com/article/explore-the-pop-in-popcorn |
+| Shapes 1 | Kentang | batang di bawah tanah, bukan akar | https://extension.psu.edu/edible-roots-stems-and-bulbs, https://people.ohio.edu/braselto/pdfs/PlantStructure.pdf |
+| Shapes 2 | Cabai | burung hampir tidak merasakan pedas cabai biasa | https://scholars.duke.edu/publication/1003152, https://www.audubon.org/magazine/hot-take-seems-birds-can-taste-spice-after-all |
+| Shapes 3 | Kacang tanah | bunga di atas tanah, polong di dalam tanah | https://www.ars.usda.gov/main/docs.htm?docid=3487 |
+| Family 1 | Durian | namanya dari kata "duri" | https://eresources.nlb.gov.sg/infopedia/articles/SIP_871_2005-01-11.html |
+| Family 2 | Buah naga | buah kaktus, bunganya mekar satu malam | https://plants.ces.ncsu.edu/plants/hylocereus-undatus/ |
+| Family 3 | Pepaya | ratusan biji di dalam satu buah | https://www.hort.purdue.edu/NEWCROP/hort_403/pp_pdf/pp_31.pdf |
+
+## Topik lama
+
+Stiker ini hanya tampil di album anak yang sudah mendapatkannya.
+
+| Babak | Makanan | Yang dicek | Sumber |
+|---|---|---|---|
 | Animals 1 | Pisang | awalnya lurus, lalu tumbuh ke atas dan melengkung | https://www.plansponsor.com/trivial-pursuits-why-do-bananas-grow-curved/, https://www.chiquita.com/blog/curvy-and-proud-of-it/ |
 | Animals 2 | Apel | 25% volumenya udara, jadi mengapung | USDA Farm Service Agency, lembar "2apples" |
 | Animals 3 | Stroberi | sekitar 200 titik di kulit | https://gcrec.ifas.ufl.edu/fruit-crops/strawberries/strawberry-facts, https://cals.ncsu.edu/news/why-do-strawberries-have-their-seeds-on-the-outside |

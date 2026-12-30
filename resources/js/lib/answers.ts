@@ -24,6 +24,11 @@ export function isCorrect({ interaction }: Question, answer: Answer): boolean {
         return interaction.have + answer.placed.length === interaction.target;
     }
 
+    // Two equal words may trade places, so the sentence decides.
+    if (interaction.kind === 'arrange') {
+        return answer.placed.map((index) => interaction.words[index]).join(' ') === interaction.sentence;
+    }
+
     const choices = interaction.kind === 'sort' ? interaction.tokens : interaction.pictures;
 
     return choices.every(({ belongs }, index) => belongs === answer.placed.includes(index));

@@ -24,6 +24,8 @@ interface Topic {
 interface Props {
     child: Child;
     topics: Topic[];
+    /** Stickers from retired topics, which the album still shows. */
+    keptStickers: number;
     siblings: boolean;
 }
 
@@ -36,7 +38,7 @@ const ACTIONS: Record<RoundStatus, string> = {
 
 const PILL = 'flex min-h-12 items-center rounded-full bg-white px-3.5 sm:px-5';
 
-export default function Topics({ child, topics, siblings }: Props) {
+export default function Topics({ child, topics, keptStickers, siblings }: Props) {
     const asked = new URLSearchParams(usePage().url.split('?')[1]).get('topik');
     const [active, setActive] = useRemember<TopicSlug>(startingTopic(topics, asked), 'topic');
     const [opening, setOpening] = useState<number | null>(null);
@@ -88,7 +90,7 @@ export default function Topics({ child, topics, siblings }: Props) {
                 </div>
                 <nav className="flex flex-wrap gap-2 font-bold sm:text-lg">
                     <Link href={`/main/${child.id}/stiker`} className={PILL}>
-                        Album, {earned} dari {topics.length * 3}
+                        Album, {earned + keptStickers} dari {topics.length * 3 + keptStickers}
                     </Link>
                     {siblings && (
                         <Link href="/main" className={PILL}>
@@ -157,7 +159,7 @@ export default function Topics({ child, topics, siblings }: Props) {
                                 aria-label={topic.title}
                                 aria-current={topic.topic === active}
                                 onClick={() => visit(topic)}
-                                className="flex w-16 flex-col items-center gap-1.5 rounded-[20px] border-4 border-transparent p-1 pb-1.5 transition pendek:gap-1 pendek:p-0.5-transform active:scale-95 aria-current:border-tinta sm:w-30"
+                                className="flex w-16 flex-col items-center gap-1.5 rounded-[20px] border-4 border-transparent p-1 pb-1.5 transition-transform pendek:gap-1 pendek:p-0.5 active:scale-95 aria-current:border-tinta sm:w-30"
                                 style={{ background: PLACES[topic.topic].sky }}
                             >
                                 <span className="flex h-10 items-center justify-center sm:h-12 pendek:h-8 pendek:scale-75">
@@ -267,7 +269,7 @@ function StatusIcon({ status }: { status: RoundStatus }) {
     );
 }
 
-const SIGNS: Record<TopicSlug, ReactNode> = {
+const SIGNS: Partial<Record<TopicSlug, ReactNode>> = {
     menghitung: <span className="font-display text-2xl leading-none font-extrabold sm:text-4xl">123</span>,
     membandingkan: (
         <span className="flex items-end gap-0.5">
@@ -283,18 +285,26 @@ const SIGNS: Record<TopicSlug, ReactNode> = {
             <ShapeArt shape="segitiga" color={2} className="size-6 sm:size-9" />
         </span>
     ),
-    animals: <PictureArt picture={{ thing: 'cat', paint: null, small: false }} className="size-9 sm:size-12" />,
-    colors: (
-        <span className="flex">
-            <PictureArt picture={{ thing: 'paint', paint: 'red', small: false }} className="size-6 sm:size-9" />
-            <PictureArt picture={{ thing: 'paint', paint: 'blue', small: false }} className="size-6 sm:size-9" />
+    describing: <PictureArt picture={{ thing: 'elephant', paint: null, small: false }} className="size-9 sm:size-12" />,
+    introductions: <PictureArt picture={{ thing: 'rani', paint: null, small: false }} className="size-10 sm:size-13" />,
+    greetings: (
+        <span
+            lang="en"
+            className="rounded-xl rounded-bl-none bg-white px-2 py-1 font-display text-xl leading-none font-extrabold sm:px-3 sm:text-3xl"
+        >
+            Hi!
         </span>
     ),
-    numbers: <span className="font-display text-2xl leading-none font-extrabold sm:text-4xl">one</span>,
-    'describing-animals': (
+    shapes: (
+        <span className="flex gap-0.5">
+            <ShapeArt shape="bintang" color={2} className="size-6 sm:size-9" />
+            <ShapeArt shape="persegi" color={1} className="size-6 sm:size-9" />
+        </span>
+    ),
+    family: (
         <span className="flex items-end">
-            <PictureArt picture={{ thing: 'dog', paint: null, small: false }} className="size-9 sm:size-12" />
-            <PictureArt picture={{ thing: 'dog', paint: null, small: false }} className="size-5 sm:size-7" />
+            <PictureArt picture={{ thing: 'mother', paint: null, small: false }} className="size-9 sm:size-12" />
+            <PictureArt picture={{ thing: 'sister', paint: null, small: false }} className="-ml-2 size-9 sm:size-12\" />
         </span>
     ),
 };

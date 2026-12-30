@@ -21,12 +21,25 @@ SMALL = "nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebela
 TAKES = {
     "en:giraffe": 2,
     "en:owl": 6,
+    "en:How": 1,
+    "en:The": 2,
+    "en:Thank you very ...": 1,
+    "en:Goodbye, Sari!": 4,
     "Artinya penyu.": 1,
     "Cari yang artinya ungu.": 1,
+    "Cari yang artinya ini nenekku, dia sudah tua.": 2,
+    "Ceritakan ciri-ciri kacang tanah.": 2,
     "Kakek memberi 1 apel lagi.": 5,
     "Kakek memberi 2 apel lagi.": 3,
     "Kakek memberi 3 apel lagi.": 3,
     "Kakek memberi 4 apel lagi.": 1,
+}
+
+# Kata yang salah ucap kalau ditulis biasa. Kanan: tulisan yang dibaca Maya.
+SPELLINGS = {
+    "en:Shapes": "shapes.",
+    "en:Thank": "Thaank.",
+    "en:thank": "Thaank.",
 }
 
 
@@ -42,6 +55,8 @@ def number_in_words(n: int) -> str:
 
 def spoken(sentence: str) -> str:
     """Kalimat Indonesia dibaca dengan angka dalam huruf, dan selalu ditutup tanda baca."""
+    if sentence in SPELLINGS:
+        return SPELLINGS[sentence]
     words = sentence.removeprefix(ENGLISH)
     if not sentence.startswith(ENGLISH):
         words = re.sub(r"\d+", lambda match: number_in_words(int(match[0])), words)

@@ -58,8 +58,20 @@ pub async fn show(
 
     lock_parent_area(&session);
 
-    let topics: Vec<TopicCard> = Topic::ALL
+    let is_kept = |topic: Topic, level: i16| {
+        sessions
+            .iter()
+            .any(|quiz| quiz.topic == topic && quiz.level == level && quiz.finished_at.is_some())
+    };
+    // Stickers from retired topics still count in the album.
+    let kept_stickers = Topic::ALL
         .into_iter()
+        .filter(|topic| topic.is_retired())
+        .flat_map(|topic| LEVELS.map(move |level| (topic, level)))
+        .filter(|(topic, level)| is_kept(*topic, *level))
+        .count();
+
+    let topics: Vec<TopicCard> = Topic::playable()
         .map(|topic| TopicCard {
             topic: topic.slug(),
             title: topic.title(),
@@ -69,7 +81,10 @@ pub async fn show(
         })
         .collect();
 
-    Ok(inertia::render("Play/Topics", props! { child, topics, siblings }))
+    Ok(inertia::render(
+        "Play/Topics",
+        props! { child, topics, keptStickers => kept_stickers, siblings },
+    ))
 }
 
 /// A finished round stays done while the child plays it again.

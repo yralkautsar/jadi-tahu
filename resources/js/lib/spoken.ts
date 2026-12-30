@@ -1,4 +1,4 @@
-import type { Question } from '@/types';
+import type { Card, Question } from '@/types';
 import { type Sticker, STICKERS } from './stickers.ts';
 
 export const GREETING = 'Halo! Mau cari tahu apa?';
@@ -20,8 +20,28 @@ export function countAloud(value: number, inEnglish: boolean): string {
     return inEnglish && word ? english(word) : String(value);
 }
 
-export function questionTexts({ prompt, listen }: Question): string[] {
-    return listen ? [prompt, english(listen)] : [prompt];
+/** The prompt, and then everything English that belongs to the question. */
+export function questionTexts({ prompt, listen, scene }: Question): string[] {
+    const lines = scene.kind === 'talk' ? scene.lines.flatMap(({ text }) => text ?? []) : [];
+
+    return [prompt, ...(listen ? [listen, ...lines] : lines).map(english)];
+}
+
+/** Cards with words are heard before they are chosen. Pictures and numbers are chosen at once. */
+export function cardText(card: Card): string | null {
+    switch (card.kind) {
+        case 'word':
+            return english(card.text);
+        case 'meaning':
+            return card.text;
+        default:
+            return null;
+    }
+}
+
+/** A word on its own is said without the punctuation of its sentence. The same as `spoken_word` in src/quiz/question.rs. */
+export function spokenWord(word: string): string {
+    return english(word.replace(/[.,!?]+$/, ''));
 }
 
 export function topicTexts(title: string, meaning?: string): string[] {
@@ -51,10 +71,11 @@ const TITLES: [string, string?][] = [
     ['Menambah'],
     ['Mengurangi'],
     ['Bentuk dan Pola'],
-    ['Animals', 'Hewan'],
-    ['Colors', 'Warna'],
-    ['Numbers', 'Angka'],
     ['Describing Animals', 'Ciri-ciri hewan'],
+    ['Introductions', 'Perkenalan'],
+    ['Greetings', 'Salam'],
+    ['Shapes', 'Bentuk'],
+    ['Family', 'Keluarga'],
 ];
 
 /** Everything the pages say themselves. The questions add their own sentences in src/quiz. */

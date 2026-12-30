@@ -43,10 +43,11 @@ Andika dirancang untuk pembaca pemula: huruf a dan g-nya sama dengan tulisan tan
 | Menambah | Hutan | `hutan` #a5dc90 | 9,2:1 |
 | Mengurangi | Laut | `laut` #6cc3f0 | 7,5:1 |
 | Bentuk dan Pola | Hutan malam | `malam` #b3a6e8 | 6,6:1 |
-| Animals | Kebun buah | `kebun` #ffc9d6 | 10,2:1 |
-| Colors | Kebun sayur | `ladang` #cfe88a | 10,8:1 |
-| Numbers | Dapur | `dapur` #ffc48f | 9,4:1 |
-| Describing Animals | Pantai | `pantai` #86dfd2 | 9,4:1 |
+| Describing Animals | Kebun buah | `kebun` #ffc9d6 | 10,2:1 |
+| Introductions | Dapur | `dapur` #ffc48f | 9,4:1 |
+| Greetings | Kedai | `kedai` #c9d8ff | 10,3:1 |
+| Shapes | Kebun sayur | `ladang` #cfe88a | 10,8:1 |
+| Family | Pantai | `pantai` #86dfd2 | 9,4:1 |
 
 - Gambarnya di `resources/js/components/Scene.tsx`. Versi `calm` hanya langit dan tanah, dipakai saat ada soal supaya anak fokus.
 - Hewan dan makanan ditaruh di tempat yang cocok. Di Tiga pulau, penguin berdiri di es dan komodo di pasir.
@@ -77,7 +78,11 @@ Maskot berbentuk tahu putih, di `resources/js/components/SiTahu.tsx`.
 
 - Mendengar dulu. Teks Inggris tampil sebagai pendamping, di sebelah tombol dengar.
 - Setiap babak dibuka layar Kenalan: gambar, kata Inggris, arti Indonesia. Paling banyak 6 kartu.
-- Kartu kata berbunyi saat disentuh. Anak menekan "Sudah pas" untuk menjawab.
+- Kartu kata dan kartu arti berbunyi saat disentuh. Anak menekan "Sudah pas" untuk menjawab.
+- Percakapan memakai balon bicara. Kalimat yang harus dicari ditandai `?`, lalu terisi setelah jawabannya benar.
+- Kalimat yang harus disusun tidak ditampilkan. Anak hanya mendengarnya sampai susunannya benar.
+- Rani, Budi, Sari, dan Dimas memakai nama di bajunya. Anggota keluarga dibedakan lewat ukuran badan, rambut, dan kacamata.
+- Di ponsel, kartu dengan teks panjang disusun ke bawah.
 - Kata Inggris muncul di kartu gambar setelah jawabannya benar.
 - Instruksi dan petunjuk tetap berbahasa Indonesia.
 

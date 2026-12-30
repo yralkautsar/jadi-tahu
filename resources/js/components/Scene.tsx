@@ -316,6 +316,36 @@ const DRAWINGS: Record<PlaceName, { ground: ReactNode; props: ReactNode }> = {
             </>
         ),
     },
+    kedai: {
+        ground: (
+            <>
+                <path d="M0 500h1200v300H0Z" fill="#e6c7a0" />
+                <path d="M0 500h1200v24H0Z" fill="#f7e3c6" />
+            </>
+        ),
+        props: (
+            <>
+                <Cloud x={60} y={110} size={1} />
+                <Cloud x={1010} y={150} size={0.9} />
+                <path d="M210 150h780v350H210Z" fill="#fff6e6" />
+                <path d="M210 380h780v120H210Z" fill="#ff9fb8" />
+                <path d="M190 366h820v26H190Z" fill="#fff" />
+                <path
+                    d="M190 130h820v70c-26 40-91 40-117 0-26 40-91 40-117 0-26 40-91 40-117 0-26 40-91 40-117 0-26 40-91 40-117 0-26 40-91 40-117 0-26 40-92 40-118 0Z"
+                    fill="#fff"
+                />
+                <path
+                    d="M190 130h118v70c-26 40-92 40-118 0Zm235 0h117v70c-26 40-91 40-117 0Zm234 0h117v70c-26 40-91 40-117 0Zm234 0h117v70c-26 40-91 40-117 0Z"
+                    fill="#e8557f"
+                />
+                <path d="M120 300h18v220h-18Zm942 0h18v220h-18Z" fill="#8a5a3b" />
+                <circle cx="129" cy="280" r="44" fill="#68bd59" />
+                <circle cx="1071" cy="280" r="44" fill="#68bd59" />
+                <path d="M290 366v-50h56v50Zm510 0v-70h50v70Z" fill="#a9dff5" />
+                <path d="M880 366v-44h46v44Z" fill="#ffc91f" />
+            </>
+        ),
+    },
     pantai: {
         ground: (
             <>

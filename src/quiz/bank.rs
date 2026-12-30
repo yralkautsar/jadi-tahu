@@ -1,14 +1,19 @@
 use fastrand::Rng;
 
-use super::english;
+use super::english::{self, Draft};
 use super::question::{Card, Cell, Group, Interaction, Item, Question, Scene, Shape, Subject, Token, Topic};
 
-pub const TEMPLATES_PER_LEVEL: usize = 2;
+pub fn templates_per_level(topic: Topic) -> usize {
+    match topic.subject() {
+        Subject::Matematika => 2,
+        Subject::BahasaInggris => 3,
+    }
+}
 
 /// Picks the template this session has used least, and redraws the numbers when the child
 /// has already seen the exact question.
 pub fn next_question(topic: Topic, level: i16, asked: &[Question], rng: &mut Rng) -> Question {
-    let variant = (0..TEMPLATES_PER_LEVEL)
+    let variant = (0..templates_per_level(topic))
         .min_by_key(|variant| {
             let id = template_id(topic, level, *variant);
             asked.iter().filter(|question| question.template == id).count()
@@ -29,11 +34,25 @@ pub fn next_question(topic: Topic, level: i16, asked: &[Question], rng: &mut Rng
 }
 
 pub fn generate(topic: Topic, level: i16, variant: usize, rng: &mut Rng) -> Question {
-    let (prompt, hint, scene, interaction, listen) = match topic.subject() {
+    let Draft {
+        prompt,
+        hint,
+        listen,
+        after,
+        scene,
+        interaction,
+    } = match topic.subject() {
         Subject::Matematika => {
             let (prompt, hint, scene, interaction) = mathematics(topic, level, variant, rng);
 
-            (prompt, hint, scene, interaction, None)
+            Draft {
+                prompt,
+                hint,
+                listen: None,
+                after: None,
+                scene,
+                interaction,
+            }
         }
         Subject::BahasaInggris => english::generate(topic, level, variant, rng),
     };
@@ -43,6 +62,7 @@ pub fn generate(topic: Topic, level: i16, variant: usize, rng: &mut Rng) -> Ques
         prompt,
         hint,
         listen,
+        after,
         scene,
         interaction,
     }
@@ -86,8 +106,9 @@ fn mathematics(topic: Topic, level: i16, variant: usize, rng: &mut Rng) -> Parts
 /// The same story about the same picture is a repeat, even with other wrong cards beside the answer.
 /// Without a picture, the cards are the question. What is heard counts more than either.
 fn is_repeat(seen: &Question, question: &Question) -> bool {
-    if question.listen.is_some() {
-        return seen.prompt == question.prompt && seen.listen == question.listen;
+    if question.listen.is_some() || question.after.is_some() {
+        return (&seen.prompt, &seen.listen, &seen.scene)
+            == (&question.prompt, &question.listen, &question.scene);
     }
 
     seen.prompt == question.prompt
@@ -98,7 +119,7 @@ fn is_repeat(seen: &Question, question: &Question) -> bool {
 type Parts = (String, String, Scene, Interaction);
 
 fn template_id(topic: Topic, level: i16, variant: usize) -> String {
-    format!("{}-{level}{}", topic.slug(), if variant == 0 { 'a' } else { 'b' })
+    format!("{}-{level}{}", topic.slug(), ['a', 'b', 'c'][variant])
 }
 
 fn count_few(rng: &mut Rng) -> Parts {
@@ -496,6 +517,7 @@ fn shape_of_object(rng: &mut Rng) -> Parts {
                     shape: *shape,
                     color,
                     label: Some((*label).into()),
+                    small: false,
                 })
                 .collect(),
         },
@@ -549,6 +571,7 @@ fn next_in_pattern(rng: &mut Rng) -> Parts {
                     shape: *shape,
                     color: *color,
                     label: None,
+                    small: false,
                 })
                 .collect(),
         },
@@ -567,7 +590,7 @@ fn count_sides(rng: &mut Rng) -> Parts {
     (
         "Bentuk ini punya berapa sisi?".into(),
         "Ikuti pinggirnya dengan jarimu. Hitung setiap garis lurus.".into(),
-        Scene::Shape { shape },
+        Scene::Shape { shape, color: None },
         numbers(shape.sides(), &[], rng),
     )
 }

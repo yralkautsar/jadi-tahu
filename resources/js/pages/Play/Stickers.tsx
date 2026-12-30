@@ -15,11 +15,12 @@ interface Slot {
     title: string;
     level: number;
     earned: boolean;
+    retired: boolean;
 }
 
 export default function Stickers({ child, slots }: { child: Child; slots: Slot[] }) {
     const [open, setOpen] = useState<Sticker | null>(null);
-    const topics = [...new Set(slots.map((slot) => slot.topic))];
+    const retired = slots.filter((slot) => slot.retired);
     const earned = slots.filter((slot) => slot.earned).length;
 
     return (
@@ -47,20 +48,25 @@ export default function Stickers({ child, slots }: { child: Child; slots: Slot[]
                         <h2 id={subject} className="font-display text-2xl leading-none font-extrabold sm:text-3xl">
                             {SUBJECTS[subject].title}, stiker {SUBJECTS[subject].stickers}
                         </h2>
-                        <div className={`mt-3 grid gap-3 sm:gap-4 ${COLUMNS[subject]}`}>
-                            {topics
-                                .filter((topic) => PLACES[topic].subject === subject)
-                                .map((topic) => (
-                                    <Page
-                                        key={topic}
-                                        topic={topic}
-                                        slots={slots.filter((slot) => slot.topic === topic)}
-                                        onOpen={setOpen}
-                                    />
-                                ))}
+                        <div className="mt-3 grid gap-3 sm:gap-4 lg:grid-cols-5">
+                            <Pages
+                                slots={slots.filter((slot) => !slot.retired && PLACES[slot.topic].subject === subject)}
+                                onOpen={setOpen}
+                            />
                         </div>
                     </section>
                 ))}
+
+                {retired.length > 0 && (
+                    <section aria-labelledby="topik-lama" className="mt-7">
+                        <h2 id="topik-lama" className="font-display text-2xl leading-none font-extrabold sm:text-3xl">
+                            Stiker dari topik lama
+                        </h2>
+                        <div className="mt-3 grid gap-3 sm:gap-4 lg:grid-cols-5">
+                            <Pages slots={retired} onOpen={setOpen} />
+                        </div>
+                    </section>
+                )}
             </main>
 
             {open && <Detail key={open.picture} sticker={open} onClose={() => setOpen(null)} />}
@@ -69,7 +75,11 @@ export default function Stickers({ child, slots }: { child: Child; slots: Slot[]
 }
 
 /** One column per topic. */
-const COLUMNS: Record<SubjectSlug, string> = { matematika: 'lg:grid-cols-5', 'bahasa-inggris': 'lg:grid-cols-4' };
+function Pages({ slots, onOpen }: { slots: Slot[]; onOpen: (sticker: Sticker) => void }) {
+    return [...new Set(slots.map((slot) => slot.topic))].map((topic) => (
+        <Page key={topic} topic={topic} slots={slots.filter((slot) => slot.topic === topic)} onOpen={onOpen} />
+    ));
+}
 
 function Page({ topic, slots, onOpen }: { topic: TopicSlug; slots: Slot[]; onOpen: (sticker: Sticker) => void }) {
     const { name, sky } = PLACES[topic];

@@ -1,15 +1,15 @@
 use app::quiz::{
-    Answer, Card, Cell, Group, Interaction, LEVELS, Question, Scene, Subject, TEMPLATES_PER_LEVEL, Topic,
-    generate, next_question, words,
+    Answer, Card, Cell, Group, Interaction, LEVELS, Question, Scene, Shape, Subject, Thing, Topic, generate,
+    next_question, templates_per_level, words,
 };
 use fastrand::Rng;
 
 const ROUNDS: u64 = 400;
 
 fn every_question(mut check: impl FnMut(&Question)) {
-    for topic in Topic::ALL {
+    for topic in Topic::playable() {
         for level in LEVELS {
-            for variant in 0..TEMPLATES_PER_LEVEL {
+            for variant in 0..templates_per_level(topic) {
                 for seed in 0..ROUNDS {
                     check(&generate(topic, level, variant, &mut Rng::with_seed(seed)));
                 }
@@ -46,23 +46,23 @@ fn visible(groups: &[Group]) -> usize {
 }
 
 #[test]
-fn there_are_two_templates_per_round() {
+fn every_round_has_its_templates() {
     let mut templates = std::collections::HashSet::new();
     every_question(|question| {
         templates.insert(question.template.clone());
     });
 
-    assert_eq!(templates.len(), 54);
+    assert_eq!(templates.len(), 5 * 3 * 2 + 5 * 3 * 3);
 }
 
 #[test]
-fn every_choice_has_three_or_fewer_distinct_cards_and_one_right_answer() {
+fn every_choice_has_a_few_distinct_cards_and_one_right_answer() {
     every_question(|question| {
         let Interaction::Choice { cards, correct } = &question.interaction else {
             return;
         };
 
-        assert!((2..=3).contains(&cards.len()), "{question:?}");
+        assert!((2..=4).contains(&cards.len()), "{question:?}");
         assert!(*correct < cards.len());
 
         for (index, card) in cards.iter().enumerate() {
@@ -103,6 +103,31 @@ fn every_tray_can_be_solved_and_can_be_overfilled() {
             assert!(question.is_correct(&Answer::Placed(right.clone())));
             assert!(!question.is_correct(&Answer::Placed(right[1..].to_vec())));
             assert!(!question.is_correct(&Answer::Placed((0..pictures.len()).collect())));
+        }
+        Interaction::Arrange { words, sentence } => {
+            let mut left: Vec<Option<&String>> = words.iter().map(Some).collect();
+            let order: Vec<usize> = sentence
+                .split(' ')
+                .map(|word| {
+                    let index = left
+                        .iter()
+                        .position(|tile| *tile == Some(&word.to_string()))
+                        .unwrap();
+                    left[index] = None;
+
+                    index
+                })
+                .collect();
+            let shown: Vec<usize> = (0..words.len()).collect();
+
+            assert_eq!(order.len(), words.len());
+            assert!((3..=6).contains(&words.len()), "{question:?}");
+            assert!(question.is_correct(&Answer::Placed(order.clone())));
+            assert!(
+                !question.is_correct(&Answer::Placed(shown)),
+                "already in order: {question:?}"
+            );
+            assert!(!question.is_correct(&Answer::Placed(order[1..].to_vec())));
         }
         Interaction::Choice { .. } => {}
     });
@@ -195,6 +220,11 @@ fn patterns_and_number_rows_have_one_continuation() {
             panic!()
         };
 
+        // Bahasa Inggris has its own check, because it answers a pattern with words.
+        if !question.template.starts_with("bentuk-pola") {
+            return;
+        }
+
         if question.template == "bentuk-pola-3a" {
             let values: Vec<usize> = cells
                 .iter()
@@ -248,7 +278,7 @@ fn sentences_stay_short_enough_for_grade_one() {
 
 #[test]
 fn a_session_never_repeats_a_question() {
-    for topic in Topic::ALL {
+    for topic in Topic::playable() {
         for level in LEVELS {
             for seed in 0..100 {
                 let mut rng = Rng::with_seed(seed);
@@ -278,54 +308,96 @@ fn number_named(word: &str) -> Option<usize> {
         .map(|index| index + 1)
 }
 
+const COLORS: [&str; 4] = ["red", "blue", "yellow", "green"];
+
+fn shape_named(text: &str) -> Option<Shape> {
+    [
+        ("circle", Shape::Lingkaran),
+        ("triangle", Shape::Segitiga),
+        ("square", Shape::Persegi),
+        ("rectangle", Shape::PersegiPanjang),
+        ("pentagon", Shape::SegiLima),
+        ("star", Shape::Bintang),
+        ("oval", Shape::Oval),
+    ]
+    .into_iter()
+    .find(|(name, _)| {
+        text.split(' ')
+            .any(|word| word.trim_end_matches(['.', 's']) == *name)
+    })
+    .map(|(_, shape)| shape)
+}
+
+fn color_named(text: &str) -> Option<usize> {
+    COLORS
+        .iter()
+        .position(|color| text.split(' ').any(|word| word == *color))
+}
+
 /// Finds the answer from what is heard and shown, without looking at the key.
 #[test]
-fn the_english_key_agrees_with_what_is_heard() {
+fn the_shapes_key_agrees_with_what_is_heard() {
     every_question(|question| {
         let heard = question.listen.as_deref().unwrap_or_default();
-        let plain = heard
-            .trim_start_matches("a ")
-            .trim_start_matches("an ")
-            .trim_end_matches('.');
 
-        match &question.interaction {
-            Interaction::Choice { cards, correct } => match (question.template.as_str(), &cards[*correct]) {
-                ("animals-1a" | "animals-2a" | "colors-1a" | "colors-2a", Card::Picture { word, .. }) => {
-                    assert_eq!(word, heard);
-                }
-                ("animals-3a", Card::Picture { word, .. }) => {
-                    assert!(plain.ends_with(word.as_str()), "{question:?}")
-                }
-                ("colors-3a" | "describing-animals-1a", Card::Picture { word, .. }) => {
-                    assert_eq!(word, plain)
-                }
-                ("numbers-1a" | "numbers-2a", Card::Number { value }) => {
-                    assert_eq!(number_named(heard), Some(*value));
-                }
-                ("numbers-3a", Card::Items { count, .. }) => {
-                    assert_eq!(number_named(heard.split(' ').next().unwrap()), Some(*count));
-                }
-                ("numbers-3b", Card::Word { text }) => {
-                    let Scene::Groups { groups } = &question.scene else {
+        match (question.template.as_str(), &question.interaction) {
+            ("shapes-1a", Interaction::Choice { cards, correct }) => {
+                for (index, card) in cards.iter().enumerate() {
+                    let Card::Shape {
+                        shape, color, small, ..
+                    } = card
+                    else {
                         panic!("{question:?}")
                     };
-                    assert_eq!(number_named(text), Some(visible(groups)));
+                    let fits = Some(*shape) == shape_named(heard)
+                        && Some(*color) == color_named(heard)
+                        && *small == heard.contains("small");
+                    assert_eq!(fits, index == *correct, "{question:?}");
                 }
-                _ => {}
-            },
-            Interaction::Fill { target, .. } if question.template.starts_with("numbers") => {
-                assert_eq!(number_named(heard), Some(*target));
             }
-            Interaction::Gather { pictures, .. } => {
-                for picture in pictures {
-                    match question.template.as_str() {
-                        "animals-1b" | "colors-1b" => assert_eq!(picture.belongs, picture.word == heard),
-                        "describing-animals-1b" => {
-                            assert_eq!(picture.belongs, picture.word.contains(heard))
-                        }
-                        _ => {}
-                    }
+            ("shapes-1c" | "shapes-3c", Interaction::Sort { tokens, .. }) => {
+                for token in tokens {
+                    let fits = Some(token.shape) == shape_named(heard)
+                        && color_named(heard).is_none_or(|color| color == token.color);
+                    assert_eq!(fits, token.belongs, "{question:?}");
                 }
+            }
+            ("shapes-2b", _) => {
+                let Scene::Sequence { cells } = &question.scene else {
+                    panic!("{question:?}")
+                };
+                let count = cells
+                    .iter()
+                    .filter(|cell| matches!(cell, Cell::Shape { shape, .. } if Some(*shape) == shape_named(heard)))
+                    .count();
+                assert_eq!(chosen_number(question), Some(count), "{question:?}");
+            }
+            ("shapes-2c", Interaction::Choice { cards, correct }) => {
+                let Scene::Shape { shape, color } = question.scene else {
+                    panic!("{question:?}")
+                };
+                for (index, card) in cards.iter().enumerate() {
+                    let Card::Word { text } = card else {
+                        panic!("{question:?}")
+                    };
+                    let fits = shape_named(text) == Some(shape) && color_named(text) == color;
+                    assert_eq!(fits, index == *correct, "{question:?}");
+                }
+            }
+            ("shapes-3b", Interaction::Choice { cards, correct }) => {
+                let Scene::Sequence { cells } = &question.scene else {
+                    panic!("{question:?}")
+                };
+                let shown = &cells[..cells.len() - 1];
+                let period = (1..=3)
+                    .find(|period| (*period..shown.len()).all(|i| shown[i] == shown[i - period]))
+                    .expect("a repeating pattern");
+                let (Cell::Shape { shape, .. }, Card::Word { text }) =
+                    (&shown[shown.len() - period], &cards[*correct])
+                else {
+                    panic!("{question:?}")
+                };
+                assert_eq!(shape_named(text), Some(*shape), "{question:?}");
             }
             _ => {}
         }
@@ -333,8 +405,79 @@ fn the_english_key_agrees_with_what_is_heard() {
 }
 
 #[test]
+fn the_other_english_keys_agree_with_what_is_heard() {
+    every_question(|question| {
+        let heard = question.listen.as_deref().unwrap_or_default();
+
+        match (question.template.as_str(), &question.interaction) {
+            ("introductions-1a", Interaction::Choice { cards, correct }) => {
+                for (index, card) in cards.iter().enumerate() {
+                    let Card::Picture { word, picture } = card else {
+                        panic!("{question:?}")
+                    };
+                    assert!(picture.with.is_some());
+                    let fits = word.split(", ").all(|part| heard.contains(part));
+                    assert_eq!(fits, index == *correct, "{question:?}");
+                }
+            }
+            ("introductions-1c", _) => {
+                let word = heard.split(' ').nth(2).unwrap();
+                assert_eq!(chosen_number(question), number_named(word), "{question:?}");
+            }
+            ("family-1a" | "greetings-1a", Interaction::Choice { cards, correct }) => {
+                let Card::Picture { word, .. } = &cards[*correct] else {
+                    panic!("{question:?}")
+                };
+                assert!(heard.contains(word.as_str()), "{question:?}");
+            }
+            ("family-1c", Interaction::Gather { pictures, .. }) => {
+                for picture in pictures {
+                    let is_woman = matches!(
+                        picture.picture.thing,
+                        Thing::Mother | Thing::Sister | Thing::Grandmother
+                    );
+                    assert_eq!(
+                        picture.belongs,
+                        is_woman == heard.starts_with("She"),
+                        "{question:?}"
+                    );
+                }
+            }
+            _ => {}
+        }
+    });
+}
+
+/// A number that answers a story is said in that story.
+#[test]
+fn stories_say_the_number_they_ask_for() {
+    every_question(|question| {
+        if matches!(
+            question.template.as_str(),
+            "introductions-2c" | "introductions-3c" | "family-2c" | "family-3c"
+        ) && let Some(answer) = chosen_number(question)
+        {
+            let heard = question.listen.as_deref().unwrap();
+            let said: Vec<usize> = heard.split([' ', '.', ',']).filter_map(number_named).collect();
+
+            assert!(said.contains(&answer), "{question:?}");
+        }
+    });
+}
+
+#[test]
+fn every_conversation_has_one_empty_line() {
+    every_question(|question| {
+        if let Scene::Talk { lines } = &question.scene {
+            assert_eq!(lines.iter().filter(|line| line.text.is_none()).count(), 1);
+            assert!(question.after.is_some());
+        }
+    });
+}
+
+#[test]
 fn every_english_round_introduces_its_words_first() {
-    for topic in Topic::ALL {
+    for topic in Topic::playable() {
         for level in LEVELS {
             let words = words(topic, level);
 
@@ -348,6 +491,7 @@ fn every_english_round_introduces_its_words_first() {
 fn a_question_saved_before_english_still_loads() {
     let mut saved = serde_json::to_value(generate(Topic::Menghitung, 1, 0, &mut Rng::with_seed(1))).unwrap();
     saved.as_object_mut().unwrap().remove("listen");
+    saved.as_object_mut().unwrap().remove("after");
 
     assert_eq!(serde_json::from_value::<Question>(saved).unwrap().listen, None);
 }

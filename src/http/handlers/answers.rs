@@ -76,6 +76,10 @@ pub async fn store(
     let session = QuizSession::find_or_fail(id).await?;
     Child::owned_by(&user, session.child_id).await?;
 
+    if session.topic.is_retired() {
+        laravel::abort!(404);
+    }
+
     let progress = db::transaction(async |_| {
         let mut session = QuizSession::query()
             .filter(QuizSession::id.eq(id))

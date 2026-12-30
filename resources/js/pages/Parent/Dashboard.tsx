@@ -13,6 +13,8 @@ interface Topic {
     answered: number;
     first_try: number;
     in_progress: boolean;
+    /** No longer played. Only its results are left. */
+    retired: boolean;
 }
 
 interface Round {
@@ -77,6 +79,7 @@ export default function Dashboard({ children, email, questionsPerRound }: Props)
 }
 
 function Report({ child, questionsPerRound }: { child: Child; questionsPerRound: number }) {
+    const current = child.topics.filter(({ retired }) => !retired);
     const started = child.topics.some((topic) => topic.answered > 0);
 
     return (
@@ -99,9 +102,12 @@ function Report({ child, questionsPerRound }: { child: Child; questionsPerRound:
                         <Subject
                             key={subject}
                             title={SUBJECTS[subject].title}
-                            topics={child.topics.filter(({ topic }) => PLACES[topic].subject === subject)}
+                            topics={current.filter(({ topic }) => PLACES[topic].subject === subject)}
                         />
                     ))}
+                    {current.length < child.topics.length && (
+                        <Subject title="Topik lama" topics={child.topics.filter(({ retired }) => retired)} />
+                    )}
 
                     {child.recent.length > 0 && (
                         <>
@@ -151,7 +157,7 @@ function Subject({ title, topics }: { title: string; topics: Topic[] }) {
                 </thead>
                 <tbody>
                     {topics.map((topic) => (
-                        <tr key={topic.title} className="border-b border-neutral-200">
+                        <tr key={topic.topic} className="border-b border-neutral-200">
                             <th scope="row" className="py-3 pr-3 font-medium">
                                 {topic.title}
                                 {PLACES[topic.topic].meaning && (
@@ -184,7 +190,9 @@ function Subject({ title, topics }: { title: string; topics: Topic[] }) {
 
 function finding({ name, topics }: Child): string {
     const share = (topic: Topic) => topic.first_try / topic.answered;
-    const tested = topics.filter((topic) => topic.answered >= ENOUGH_ANSWERS).sort((a, b) => share(a) - share(b));
+    const tested = topics
+        .filter((topic) => !topic.retired && topic.answered >= ENOUGH_ANSWERS)
+        .sort((a, b) => share(a) - share(b));
     const weakest = tested[0];
 
     if (!weakest) {

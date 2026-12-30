@@ -9,6 +9,7 @@ const GROUND = {
     malam: ['#7468bd', '#51469a'],
     ladang: ['#a8703f', '#7d4f29'],
     talenan: ['#d99a5b', '#a96f35'],
+    meja: ['#ff9fb8', '#d9688a'],
 } as const;
 
 /** What each sticker stands on. The islands differ, because a penguin and a komodo do not share a coast. */
@@ -40,6 +41,21 @@ const FOOTING: Record<StickerPicture, keyof typeof GROUND> = {
     kelapa: 'pasir',
     nanas: 'pasir',
     semangka: 'pasir',
+    mangga: 'rumput',
+    alpukat: 'rumput',
+    anggur: 'rumput',
+    nasi: 'talenan',
+    telur: 'talenan',
+    keju: 'talenan',
+    es_krim: 'meja',
+    cokelat: 'meja',
+    popcorn: 'meja',
+    kentang: 'ladang',
+    cabai: 'ladang',
+    kacang_tanah: 'ladang',
+    durian: 'pasir',
+    buah_naga: 'pasir',
+    pepaya: 'pasir',
 };
 
 /** Swimmers and fliers hover above their spot. */

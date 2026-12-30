@@ -12,6 +12,7 @@ import { PLACES } from '@/lib/places';
 import { english, guessSticker, NOT_YET, questionTexts, stickerTexts } from '@/lib/spoken';
 import { speak, stopSpeaking } from '@/lib/speech';
 import { stickerFor } from '@/lib/stickers';
+import { ArrangeAnswer } from '@/quiz/ArrangeAnswer';
 import { ChoiceAnswer } from '@/quiz/ChoiceAnswer';
 import { Stage } from '@/quiz/Stage';
 import { TrayAnswer } from '@/quiz/TrayAnswer';
@@ -56,6 +57,8 @@ function Round(props: Props) {
     const question = current?.content;
     const isSaved = saved.question?.id !== current?.id;
     const inEnglish = PLACES[topic].subject === 'bahasa-inggris';
+    // One picture fits next to the text, which keeps the answers on the screen of a tablet.
+    const isBeside = Boolean(question?.listen) && ['picture', 'shape', 'object'].includes(question!.scene.kind);
     const filled = before + (solved ? 1 : 0);
 
     useEffect(() => {
@@ -141,8 +144,25 @@ function Round(props: Props) {
                             </h1>
                         </div>
 
-                        {question.listen && <Listen text={question.listen} />}
-                        <Stage scene={question.scene} inEnglish={inEnglish} />
+                        <div
+                            className={
+                                isBeside
+                                    ? 'flex flex-wrap items-center justify-center gap-4 sm:gap-6'
+                                    : 'flex flex-col gap-6'
+                            }
+                        >
+                            {question.listen && (
+                                <Listen
+                                    text={question.listen}
+                                    isHidden={question.interaction.kind === 'arrange' && !solved}
+                                />
+                            )}
+                            <Stage
+                                scene={question.scene}
+                                inEnglish={inEnglish}
+                                found={solved ? (question.after ?? null) : null}
+                            />
+                        </div>
 
                         {question.interaction.kind === 'choice' ? (
                             <ChoiceAnswer
@@ -150,6 +170,12 @@ function Round(props: Props) {
                                 tried={mistakes.flatMap((given) => ('choice' in given ? [given.choice] : []))}
                                 solved={solved}
                                 onAnswer={(choice) => answer({ choice })}
+                            />
+                        ) : question.interaction.kind === 'arrange' ? (
+                            <ArrangeAnswer
+                                interaction={question.interaction}
+                                solved={solved}
+                                onAnswer={(placed) => answer({ placed })}
                             />
                         ) : (
                             <TrayAnswer
@@ -206,9 +232,11 @@ function Round(props: Props) {
 }
 
 /** What to say when a question in English is solved, so the picture and the word meet once more. */
-function rightWords({ listen, interaction }: Question): string | null {
-    if (listen) {
-        return listen;
+function rightWords({ listen, after, interaction }: Question): string | null {
+    const text = after ?? listen;
+
+    if (text) {
+        return text;
     }
 
     const card = interaction.kind === 'choice' ? interaction.cards[interaction.correct] : undefined;
@@ -216,13 +244,21 @@ function rightWords({ listen, interaction }: Question): string | null {
     return card?.kind === 'word' ? card.text : null;
 }
 
-function Listen({ text }: { text: string }) {
+/** `isHidden` keeps a sentence out of sight that the child still has to build. */
+function Listen({ text, isHidden }: { text: string; isHidden: boolean }) {
+    const size =
+        text.length > 40 ? 'text-xl sm:text-3xl' : text.length > 18 ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl';
+
     return (
-        <div className="mx-auto flex max-w-full items-center gap-4 rounded-full bg-white py-2 pr-7 pl-2">
+        <div className="flex max-w-full items-center gap-4 self-center rounded-[40px] bg-white py-2 pr-7 pl-2">
             <SpeakButton text={english(text)} />
-            <p lang="en" className="font-display text-3xl leading-tight font-extrabold sm:text-5xl">
-                {text}
-            </p>
+            {isHidden ? (
+                <p className="font-display text-2xl leading-tight font-bold sm:text-3xl">Dengarkan lagi</p>
+            ) : (
+                <p lang="en" className={`font-display leading-tight font-extrabold text-pretty ${size}`}>
+                    {text}
+                </p>
+            )}
         </div>
     );
 }

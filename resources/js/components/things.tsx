@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { ANIMALS } from '@/components/animals';
 import { ITEMS } from '@/components/art';
+import { isPerson, PERSON_FRAME, PersonArt } from '@/components/people';
 import type { AnimalName } from '@/lib/stickers';
 import type { ItemName, PaintName, Picture, ThingName } from '@/types';
 
@@ -97,6 +98,67 @@ const DRAWN: Partial<Record<ThingName, ReactNode>> = {
     ),
 };
 
+/** The four times of day a greeting belongs to. */
+const TIMES: Partial<Record<ThingName, ReactNode>> = {
+    morning: (
+        <>
+            <rect width="64" height="64" rx="8" fill="#ffd9a0" />
+            <path
+                d="M32 14v6M12 22l5 4m35-4-5 4M5 40h6m42 0h6"
+                stroke="#ff8a1f"
+                strokeWidth="4"
+                strokeLinecap="round"
+            />
+            <circle cx="32" cy="42" r="15" fill="#ffb300" />
+            <path d="M0 44c16-8 42-8 64 0v12a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z" fill="#7cc65f" />
+        </>
+    ),
+    afternoon: (
+        <>
+            <rect width="64" height="64" rx="8" fill="#8fd3f4" />
+            <path
+                d="M32 3v3M17 9l2 2m28-2-2 2M12 22h3m34 0h3M19 33l-2 2m28-2 2 2"
+                stroke="#ffc91f"
+                strokeWidth="4"
+                strokeLinecap="round"
+            />
+            <circle cx="32" cy="21" r="12" fill="#ffc91f" />
+            <path d="M0 48c16-6 42-6 64 0v8a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z" fill="#7cc65f" />
+        </>
+    ),
+    evening: (
+        <>
+            <rect width="64" height="64" rx="8" fill="#3b4a8c" />
+            <path d="M50 8a9 9 0 1 0 6 15A11 11 0 0 1 50 8Z" fill="#fff3c4" />
+            <path d="M10 12h.1M26 8h.1M36 20h.1M8 28h.1" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+            <path d="M0 52h64v4a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z" fill="#2a5a4a" />
+            <path d="M14 36h34v20H14Z" fill="#e8a15c" />
+            <path d="m9 38 22-17 22 17Z" fill="#c7452f" />
+            <path d="M19 41h9v8h-9Zm16 0h8v15h-8Z" fill="#ffe08a" />
+        </>
+    ),
+    night: (
+        <>
+            <rect width="64" height="64" rx="8" fill="#5d6fc0" />
+            <path d="M36 5h22v20H36Z" fill="#1f2a5c" stroke="#fff" strokeWidth="2.500" />
+            <path d="M50 9a5.500 5.500 0 1 0 4 9 7 7 0 0 1-4-9Z" fill="#fff3c4" />
+            <path d="M3 24h6v34H3Zm52 14h6v20h-6Z" fill="#8a5a3b" />
+            <path d="M8 44h48v10H8Z" fill="#fff" />
+            <rect x="9" y="33" width="21" height="12" rx="5" fill="#fff" />
+            <circle cx="21" cy="33" r="8.500" fill="#e0a878" />
+            <path d="M12.500 32c0-7 5-10 9-10s8 3 8 8c-5-3-12-3-17 2Z" fill="#33241d" />
+            <path
+                d="M17 34c1 1.500 3 1.500 4 0m3 0c1 1.500 3 1.500 4 0"
+                stroke={INK}
+                strokeWidth="1.500"
+                strokeLinecap="round"
+                fill="none"
+            />
+            <path d="M22 41c10-5 26-4 34 1v10H18Z" fill="#ff8fb8" />
+        </>
+    ),
+};
+
 /** `edge` keeps white and yellow visible on a white card. */
 function painted(thing: ThingName, color: string, edge: string): ReactNode {
     switch (thing) {
@@ -188,12 +250,35 @@ function painted(thing: ThingName, color: string, edge: string): ReactNode {
 }
 
 export function PictureArt({
-    picture: { thing, paint, small },
+    picture: { thing, paint, small, with: beside },
     className = '',
 }: {
     picture: Picture;
     className?: string;
 }) {
+    if (isPerson(thing)) {
+        return (
+            <svg viewBox={beside ? '0 0 122 72' : PERSON_FRAME} aria-hidden="true" className={className}>
+                <PersonArt who={thing} />
+                {beside && (
+                    <>
+                        <path
+                            d="M72 3h44c3 0 6 3 6 6v44c0 3-3 6-6 6H78c-3 0-6-3-6-6V38l-9-5 9-5Z"
+                            fill="#fff"
+                            stroke={INK}
+                            strokeWidth="2.500"
+                            strokeLinejoin="round"
+                            transform="translate(-1 1)"
+                        />
+                        <svg x="75" y="10" width="42" height="42">
+                            <PictureArt picture={{ thing: beside, paint: null, small: false }} className="size-full" />
+                        </svg>
+                    </>
+                )}
+            </svg>
+        );
+    }
+
     const animal = FROM_ANIMALS[thing];
     const item = FROM_ITEMS[thing];
     const color = PAINTS[paint ?? 'red'];
@@ -205,7 +290,7 @@ export function PictureArt({
                     ? ANIMALS[animal]
                     : item
                       ? ITEMS[item]
-                      : (DRAWN[thing] ?? painted(thing, color, paint === 'white' ? '#8a96a8' : color))}
+                      : (DRAWN[thing] ?? TIMES[thing] ?? painted(thing, color, paint === 'white' ? '#8a96a8' : color))}
             </g>
         </svg>
     );

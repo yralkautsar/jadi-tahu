@@ -11,9 +11,11 @@ struct Slot {
     title: &'static str,
     level: i16,
     earned: bool,
+    retired: bool,
 }
 
-/// Tells which rounds are finished. The page itself knows the animal, the picture and the fact of each round.
+/// Tells which rounds are finished. Of a retired topic only the earned stickers are left.
+/// The page itself knows the animal, the picture and the fact of each round.
 pub async fn index(
     Authenticated(user): Authenticated<User>,
     Params(id): Params<i64>,
@@ -34,7 +36,9 @@ pub async fn index(
             earned: finished
                 .iter()
                 .any(|quiz| quiz.topic == topic && quiz.level == level),
+            retired: topic.is_retired(),
         })
+        .filter(|slot| slot.earned || !slot.retired)
         .collect();
 
     Ok(inertia::render("Play/Stickers", props! { child, slots }))
